@@ -43,12 +43,13 @@ export function renderGif(g, { site = 'https://www.healingenter.co.kr' } = {}) {
   const poster = safePoster(g.poster);
   const alt = esc(g.alt || '');
   const cap = esc(g.caption || '');
+  const note = esc(g.note || '실제 촬영한 사진 3장을 이어 만든 4.5초 슬라이드쇼 GIF입니다. 실제 영상이 아닙니다.');
   const src = origin + '/scripts/gif-player.js';
   return `${gifCss}
 <figure class="article-gif" data-gif-src="${esc(gif)}" data-gif-poster="${esc(poster)}" data-gif-duration="${g.durationMs}">
 <img class="article-gif__frame" src="${esc(poster)}" alt="${alt}" width="640" height="360" loading="lazy" decoding="async">
 <div class="article-gif__controls"><button type="button" class="article-gif__btn" aria-pressed="false" data-gif-btn>GIF 재생</button><a class="article-gif__link" href="${esc(gif)}" rel="noopener" target="_blank">GIF 원본 보기</a></div>
-<figcaption class="article-gif__cap">${cap}<span class="article-gif__note">실제 촬영한 사진 3장을 이어 만든 4.5초 슬라이드쇼 GIF입니다. 실제 영상이 아닙니다.</span></figcaption>
+<figcaption class="article-gif__cap">${cap}<span class="article-gif__note">${note}</span></figcaption>
 </figure>
 <script src="${esc(src)}" defer></script>`;
 }
