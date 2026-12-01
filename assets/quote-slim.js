@@ -135,10 +135,13 @@
   번호들.forEach((n, i) => { n.textContent = String(i + 1).padStart(2, '0'); });
 
   /* ── 3. 행사 정보는 5칸만 ── */
-  const 접을칸 = ['q-email', 'q-place', 'q-title', 'q-memo'];
+  /* 이메일은 견적서를 보낼 곳이라 접지 않는다 (12-01 대표님: "이메일 란이 없어요") */
+  const 접을칸 = ['q-place', 'q-title', 'q-memo'];
+  const 메일칸 = document.getElementById('q-email');
+  if (메일칸) 메일칸.placeholder = '견적서 받을 메일 (예: name@example.com)';
   const 더적기 = document.createElement('details');
   더적기.className = 'qs-fold';
-  더적기.innerHTML = '<summary>더 적기 (이메일 · 장소 · 행사명 · 문의 내용, 선택)</summary><div class="fld-grid"></div>';
+  더적기.innerHTML = '<summary>더 적기 (장소 · 행사명 · 문의 내용, 선택)</summary><div class="fld-grid"></div>';
   const 더적기칸 = 더적기.querySelector('.fld-grid');
   접을칸.forEach((id) => {
     const 입력 = document.getElementById(id);

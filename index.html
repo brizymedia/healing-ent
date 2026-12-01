@@ -138,7 +138,7 @@
     </div>
     <form class="form qform rv" id="form" novalidate>
       <h3>빠른 견적 문의</h3>
-      <p class="desc">네 가지만 적어 주시면 됩니다. 확인 후 연락드립니다.</p>
+      <p class="desc">네 가지만 적어 주시면 됩니다. 이메일을 남기시면 견적서를 메일로 보내 드립니다.</p>
       <div class="f"><span style="font-weight:700;font-size:14.5px;color:var(--navy)">행사 종류</span><div class="types" role="radiogroup" aria-label="행사 종류"><label><input type="radio" name="type" value="기업행사" checked><span>기업행사</span></label><label><input type="radio" name="type" value="체육대회"><span>체육대회</span></label><label><input type="radio" name="type" value="학교행사"><span>학교행사</span></label><label><input type="radio" name="type" value="지역축제"><span>지역축제</span></label><label><input type="radio" name="type" value="워크숍"><span>워크숍</span></label><label><input type="radio" name="type" value="기타"><span>기타</span></label></div></div>
       <div class="row">
         <div class="f"><label for="hqDate">행사 날짜</label><input id="hqDate" name="date" type="date"></div>
@@ -148,9 +148,12 @@
         <div class="f"><label for="hqPeople">인원</label><input id="hqPeople" name="people" placeholder="예: 200명" inputmode="numeric"></div>
         <div class="f"><label for="hqName">성함 · 기관 <i>*</i></label><input id="hqName" name="name" placeholder="홍길동 · ○○초등학교" required autocomplete="name"></div>
       </div>
-      <div class="f"><label for="hqTel">연락처 <i>*</i></label><input id="hqTel" name="tel" type="tel" placeholder="010-0000-0000" required autocomplete="tel" inputmode="tel"></div>
+      <div class="row">
+        <div class="f"><label for="hqTel">연락처 <i>*</i></label><input id="hqTel" name="tel" type="tel" placeholder="010-0000-0000" required autocomplete="tel" inputmode="tel"></div>
+        <div class="f"><label for="hqEmail">이메일 <small style="font-weight:500;color:var(--sub)">(견적서 받을 곳)</small></label><input id="hqEmail" name="email" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email"></div>
+      </div>
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-      <label class="agree"><input type="checkbox" name="agree"> 개인정보(성함 · 연락처) 수집 · 이용에 동의합니다. 상담 목적으로만 쓰고 상담이 끝나면 파기합니다.</label>
+      <label class="agree"><input type="checkbox" name="agree"> 개인정보(성함 · 연락처 · 이메일) 수집 · 이용에 동의합니다. 상담 목적으로만 쓰고 상담이 끝나면 파기합니다.</label>
       <button class="btn btn-or" type="submit">견적 문의 보내기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="fnote">급하시면 010-5620-2153 로 전화 · 문자 주세요.</p>
       <div class="done" aria-live="polite"><div><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5L20 7"/></svg></div><b>문의가 접수되었습니다</b><p>확인 후 연락드립니다.<br>행사 중엔 통화가 어려울 수 있어요. 문자 · 카톡을 남겨 주시면 연락드립니다.</p><button type="button" class="btn btn-line btn-sm again">새 문의 쓰기</button></div></div>
@@ -204,7 +207,7 @@
   <a class="q" href="contact.html#form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>빠른 견적</a>
 </nav>
 <button class="totop" id="totop" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-<script src="assets/app.js?v=20261102"></script>
+<script src="assets/app.js?v=20261201"></script>
 <script src="assets/edit.js?v=1"></script>
 </body>
 </html>
