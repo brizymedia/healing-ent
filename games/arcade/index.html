@@ -144,12 +144,12 @@ input{font:inherit;color:inherit}
 .fx small{display:block;font-size:.4em}
 @keyframes bonus{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.1);opacity:1}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 .modal{position:fixed;inset:0;z-index:7;background:rgba(5,10,35,.72);display:grid;place-items:center;padding:16px}
-.modal .box{background:#1E2690;border-radius:22px;padding:22px;width:min(560px,100%);text-align:center}
+.modal .box{background:#1E2690;border-radius:22px;padding:22px;width:min(560px,100%);max-height:94vh;overflow:auto;text-align:center}#bonusModal .box{width:min(1040px,100%)}
 .modal h3{font-size:1.4rem;margin-bottom:.8rem}
-.bteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.bteam{background:rgba(0,0,0,.25);border-radius:14px;padding:.6rem;display:flex;flex-direction:column;gap:6px;align-items:center;font-weight:900}
-.bteam div{display:flex;gap:6px}
-.bteam button{background:var(--ye);color:#2A1C00;border-radius:10px;padding:.35rem .6rem;font-weight:900;min-width:48px;min-height:40px}
+.bteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:14px}
+.bteam{background:rgba(0,0,0,.25);border-radius:14px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:10px;align-items:center;font-weight:900}.bteam>span{font-size:1.25rem}.bteam>span b{color:#fff;margin-left:.6em;font-size:1.05rem;opacity:.85}
+.bteam div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.bteam button{background:var(--ye);color:#2A1C00;border-radius:12px;padding:.4rem .5rem;font-weight:900;font-size:1.1rem;min-width:84px;min-height:48px}.bteam button.minus{background:#FF6B6B;color:#fff}
 
 /* ───────── 참가자(휴대폰) ───────── */
 .pwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;text-align:center;overflow:auto}
@@ -338,7 +338,7 @@ input{font:inherit;color:inherit}
 <canvas id="confetti"></canvas>
 <div class="fx" id="fx" hidden></div>
 <div class="modal" id="bonusModal" hidden><div class="box">
-  <h3>🎁 보너스 점수</h3>
+  <h3>🎁 보너스 점수 · 점수 빼기</h3>
   <div class="bteams" id="bteams"></div>
   <div class="startrow" style="justify-content:center"><button class="btn ghost" id="bonusClose" type="button">닫기</button></div>
 </div></div>
@@ -651,17 +651,18 @@ function host(){
   function toLobby(){ H.phase = 'lobby'; H.game = null; pub(); renderGames(); renderLobby(); show('hLobby'); }
 
   /* 보너스 */
+  const BV = PU > 1 ? [100, 300, 500, 1000] : [3, 5, 10];
   $('#bonusBtn').addEventListener('click', () => {
-    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}</span><div>${(PU > 1 ? [100, 300, 500, 1000] : [3, 5, 10]).map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div></div>`).join('');
+    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}<b>지금 ${H.total[t] || 0}점</b></span><div>${BV.map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div><div>${BV.map(v => `<button type="button" class="minus" data-bt="${t}" data-bv="${-v}">−${v}</button>`).join('')}</div></div>`).join('');
     $('#bonusModal').hidden = false;
   });
   $('#bonusClose').addEventListener('click', () => $('#bonusModal').hidden = true);
   $('#bonusModal').addEventListener('click', e => {
     if(e.target.id === 'bonusModal'){ $('#bonusModal').hidden = true; return; }
     const b = e.target.closest('[data-bt]'); if(!b) return;
-    $('#bonusModal').hidden = true; H.total[b.dataset.bt] += +b.dataset.bv; saveTot(); renderLobby();
-    const fx = $('#fx'); fx.innerHTML = `<div><small>🎁 보너스 점수</small>${esc(tlabel(b.dataset.bt))} +${b.dataset.bv}점!</div>`; fx.hidden = false;
-    [784, 988, 1175, 1568].forEach((f, k) => tone(f, .3, 'triangle', .16, k * .1));
+    const bv = +b.dataset.bv; $('#bonusModal').hidden = true; H.total[b.dataset.bt] = Math.max(0, (H.total[b.dataset.bt] || 0) + bv); saveTot(); renderLobby();
+    const fx = $('#fx'); fx.innerHTML = bv < 0 ? `<div><small>점수 빼기</small>${esc(tlabel(b.dataset.bt))} −${-bv}점</div>` : `<div><small>🎁 보너스 점수</small>${esc(tlabel(b.dataset.bt))} +${bv}점!</div>`; fx.hidden = false;
+    (bv < 0 ? [392, 330, 262] : [784, 988, 1175, 1568]).forEach((f, k) => tone(f, .3, 'triangle', .16, k * .1));
     setTimeout(() => fx.hidden = true, 2000);
   });
 
