@@ -52,6 +52,19 @@ input{font:inherit;color:inherit}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .qr{background:#fff;border-radius:18px;padding:10px;width:min(100%,32vh)}
 .qr svg{display:block;width:100%;height:auto}
+#bigQr{position:fixed;inset:0;z-index:6;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:2vh 4vw;padding:2vh 2vw;text-align:center;overflow:auto;background:radial-gradient(1000px 650px at 12% 0%,#5B2A86 0%,transparent 60%),radial-gradient(900px 600px at 92% 100%,#7A4A12 0%,transparent 60%),#140C2E}
+#bigQr[hidden]{display:none}
+#bigQr .qr{width:min(92vh,62vw);padding:1.2vh;border-radius:2.4vh}
+#bigQr .side{display:flex;flex-direction:column;align-items:center;gap:2.2vh;width:min(92vw,32vw)}
+#bigQr .side img{width:min(100%,38vh)}
+#bigQr h1{font-size:clamp(1.4rem,3vw,3.4rem);line-height:1.25}
+#bigQr h1 small{display:block;font-size:.62em}
+#bigQr h1 em{font-style:normal;color:var(--mint)}
+#bigQr .say{font-size:clamp(1.1rem,2vw,2.2rem);font-weight:900;color:var(--ye)}
+#bigQr .no{font-size:clamp(1.6rem,3.4vw,4rem);font-weight:900}
+#bigQr .num{font-size:clamp(1.2rem,2.2vw,2.4rem);font-weight:900}
+#bigQr .num span{font-size:1.9em;color:var(--mint)}
+@media (orientation:portrait){#bigQr .qr{width:min(94vw,62vh)}#bigQr .side{width:94vw}}
 .join{font-size:1.35rem;font-weight:900}
 .join small{display:block;font-size:.72rem;color:var(--sub);font-weight:600;word-break:break-all}
 .cnt{font-family:var(--en);font-size:2.6rem;font-weight:800;color:var(--mint);line-height:1}
@@ -226,6 +239,17 @@ input{font:inherit;color:inherit}
 
 <!-- ───── 진행자: 대기실 ───── -->
 <section class="scr" id="hLobby" hidden>
+  <div id="bigQr" hidden>
+    <div class="qr" id="bqr"></div>
+    <div class="side">
+      <img src="../../assets/img/logo-h-white.svg" alt="">
+      <h1><em>힐링</em> 오락실<small id="bTitle"></small></h1>
+      <div class="say">📱 휴대폰 카메라로<br>QR을 찍어 주세요!</div>
+      <div class="no">방 번호 <span id="bRoom"></span></div>
+      <div class="num"><span id="bCount">0</span> 명 입장</div>
+      <button class="btn" id="bClose" type="button">게임 고르기 ▶</button>
+    </div>
+  </div>
   <div class="hbar">
     <div class="brand"><img src="../../assets/img/logo-h-white.svg" alt=""></div>
     <div class="t" id="hTitle"><em>힐링</em> 오락실</div>
@@ -326,7 +350,7 @@ const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
   mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
-  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100}
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
 const PU = EV && EV.unit || 1;                 // 팀 점수 단위 (100이면 1위 1000점)
@@ -453,10 +477,19 @@ function host(){
   });
   renderTCount();
 
+  /* 멀리서도 찍을 수 있게: 처음에는 QR을 화면 가득, 작은 QR을 누르면 다시 크게 */
+  if(EV && EV.bigqr){
+    $('#bTitle').textContent = title; $('#bRoom').textContent = H.room; $('#bigQr').hidden = false;
+    $('#qr').style.cursor = 'pointer'; $('#qr').title = '누르면 크게 보기';
+    $('#qr').addEventListener('click', () => $('#bigQr').hidden = false);
+    $('#bClose').addEventListener('click', () => $('#bigQr').hidden = true);
+  }
+
   const active = () => Object.entries(H.players).filter(([, p]) => Date.now() - p.seen < 45000);
   const renderLobby = () => {
     const a = active();
     $('#pCount').textContent = a.length;
+    $('#bCount').textContent = a.length;
     $('#tGrid').innerHTML = H.teams.map(t => { const m = a.filter(([, p]) => p.team === t);
       return `<div class="tcell" style="border-left:5px solid ${tcolor(t)}"><b>${tlabel(t)}<i>${m.length}명</i></b><p>${m.map(([, p]) => esc(p.name)).join(' · ') || '&nbsp;'}</p></div>`; }).join('');
     const max = Math.max(1, ...H.teams.map(t => H.total[t]));
@@ -470,7 +503,7 @@ function host(){
     H.client = c; H.base = 'healingent/arcade1/' + H.room + '/';
     const joinUrl = location.origin + location.pathname + '?room=' + H.room + '&b=' + idx + (OVERRIDE ? '&broker=' + encodeURIComponent(OVERRIDE) : '') + (EVK ? '&ev=' + EVK : '');
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make();
-    $('#qr').innerHTML = qr.createSvgTag({cellSize: 4, margin: 2, scalable: true});
+    $('#qr').innerHTML = $('#bqr').innerHTML = qr.createSvgTag({cellSize: 4, margin: 2, scalable: true});
     $('#joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '');
     c.subscribe(H.base + 'p', {qos: 0});
     c.on('message', (topic, buf) => { let m; try{ m = JSON.parse(buf.toString()); }catch(e){ return; } onMsg(m); });
