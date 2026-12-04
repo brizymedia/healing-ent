@@ -234,6 +234,27 @@ input{font:inherit;color:inherit}
 .lane.done .trk{border-color:var(--ye);box-shadow:0 0 24px rgba(255,194,58,.35)}
 .fin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,14,60,.85);font-size:2rem;font-weight:900;text-align:center;z-index:2}
 .fin small{display:block;font-size:1rem;color:var(--sub);margin-top:6px}
+.kcar{display:inline-block;font-style:normal;line-height:1}
+.kcards{display:flex;gap:2vw;justify-content:center;width:min(1100px,100%)}
+.kcard{flex:1;background:var(--card);border:4px solid;border-radius:24px;padding:3vh 1vw;text-align:center;font-size:clamp(3rem,13vh,7rem)}
+.kcard .kcar{transform:scaleX(-1)}
+.kcard b{display:block;font-size:clamp(1.3rem,3.6vh,2.2rem);font-weight:900;margin-top:1vh}
+.kres{font-size:clamp(1.6rem,5vh,3rem);font-weight:900;text-align:center}
+.kres b{color:var(--ye)}
+.kres small{display:block;font-size:.5em;color:var(--sub);margin-top:.6vh}
+.knames{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1100px}
+.knames span{background:var(--card);border-radius:999px;padding:.4em 1em;font-weight:900;font-size:clamp(1rem,2.6vh,1.5rem)}
+.knames small{color:var(--sub);margin-left:.5em;font-weight:700}
+.kchamp{font-size:clamp(3rem,14vh,8rem);font-weight:900;color:var(--ye);text-align:center;line-height:1.1}
+.kchamp small{display:block;font-size:.3em;color:var(--sub);margin-top:1vh}
+.kpick{display:flex;flex-direction:column;gap:14px;width:min(420px,100%)}
+.kpick button{display:flex;align-items:center;justify-content:center;gap:16px;background:var(--card);border:4px solid;border-radius:20px;padding:16px;font-size:2.6rem;color:inherit}
+.kpick button .kcar{transform:scaleX(-1)}
+.kpick button b{font-size:1.5rem;font-weight:900}
+.kpick button[aria-pressed="true"]{background:rgba(255,255,255,.22);box-shadow:0 0 0 4px var(--ye)}
+.kpick button:disabled{opacity:.5}
+.kpick button[aria-pressed="true"]:disabled{opacity:1}
+.kic{font-size:5rem;line-height:1}
 .marble{position:absolute;left:0;top:0;width:44px;font-size:40px;line-height:44px;text-align:center;pointer-events:none;will-change:transform}
 .basket{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:60px;line-height:64px;pointer-events:none}
 .shout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center}
@@ -396,11 +417,14 @@ const GAMES = {
   catch:  {e:'🔮', name:'구슬 받기', dur:30, pdur:7, desc:'떨어지는 구슬을 바구니로 받기! 금구슬 3점 · 폭탄은 −2점', unit:'점'},
   shout:  {e:'📣', name:'함성 데시벨', dur:12, pdur:4, desc:'휴대폰에 대고 크게 소리 질러! 크고 길수록 점수가 올라가요', unit:'점'},
   num:    {e:'🔢', name:'숫자 순서 누르기', dur:30, pdur:7, desc:'1부터 차례대로 빨리 누르기', unit:'개'},
+  kart:   {e:'🏎️', name:'우승 카트 맞히기', dur:0, solo:true, desc:'개인전! 3대 중 1등 할 카트 고르기 · 맞힌 사람만 다음 경주로 · 마지막 1명이 우승', unit:''},
   race:   {e:'🏃', name:'왕복 달리기', dur:55, pdur:12, desc:'우리 동물이 깃발 찍고 돌아오기! 누를수록 빨라져요', unit:'번'}
 };
 const MIC = {audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}};
 const ROUND_PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 const ANIMALS = ['🐇','🐢','🦊','🐼','🐿️','🐧','🐨','🐯'];
+const KARTS = [{n:'1번 빨강', c:'#FF5A5A', h:0}, {n:'2번 노랑', c:'#FFC23A', h:50}, {n:'3번 파랑', c:'#4DA3FF', h:215}];
+const kCar = i => `<i class="kcar" style="filter:hue-rotate(${KARTS[i].h}deg)">🏎️</i>`;
 const RACE = {auto: 0.012, leg: 55};   // 저절로 가는 속도(1초당), 한쪽 길에 필요한 평균 누름 수
 /* 큰 화면과 모든 휴대폰이 같은 순서로 움직이도록 같은 씨앗으로 만드는 일정 */
 function rng(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -556,6 +580,9 @@ function host(){
       if(!H.players[m.pid]) return;
       H.players[m.pid].seen = Date.now();
       H.scores[m.pid] = Math.max(0, Math.min(99999, +m.s || 0));
+    } else if(m.t === 'kp' && H.phase === 'kart' && (K.st === 'pick' || K.st === 'lock') && m.r === H.round && m.k === K.rd){
+      if(!kElig(m.pid) || !KARTS[m.c]) return;
+      K.picks[m.pid] = +m.c; H.players[m.pid].seen = Date.now();
     }
   }
   function pub(extra){
@@ -583,6 +610,7 @@ function host(){
   $('#goBtn').addEventListener('click', () => {
     if(!H.game) return;
     if(!H.client || !H.client.connected){ alert('중계 서버에 아직 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    if(GAMES[H.game].solo){ kartStart(); return; }
     H.round++; H.scores = {}; H.phase = 'count'; H.seed = Math.floor(Math.random() * 1e9); H.prac = !!(EV && EV.practice && $('#pracChk').checked); saveTot();
     const g = GAMES[H.game]; H.dur = H.prac ? (g.pdur || Math.ceil(g.dur / 2)) : g.dur;
     pub({dur: H.dur, seed: H.seed, prac: H.prac});
@@ -677,6 +705,65 @@ function host(){
     $('#toLobby').addEventListener('click', toLobby);
   }
   function toLobby(){ H.showTot = false; H.phase = 'lobby'; H.game = null; pub(); renderGames(); renderLobby(); show('hLobby'); }
+
+  /* 우승 카트 맞히기: 개인전. 1등 카트를 맞힌 사람만 다음 경주로, 마지막 1명이 우승 */
+  const K = {rd: 0, st: '', alive: null, picks: {}, tm: null, left: 0, win: -1};
+  const kElig = pid => !!H.players[pid] && (!K.alive || K.alive.includes(pid));
+  const kPub = extra => pub(Object.assign({kst: K.st, krd: K.rd, alive: K.alive}, extra || {}));
+  function kartStart(){ H.round++; H.phase = 'kart'; saveTot(); K.rd = 0; K.alive = null; show('hLive'); kartPick(); }
+  function kartQuit(){ clearInterval(K.tm); K.st = ''; toLobby(); }
+  function kartPick(){
+    clearInterval(K.tm); K.rd++; K.st = 'pick'; K.picks = {}; K.left = 15;
+    $('#hLiveTitle').textContent = `🏎️ 우승 카트 맞히기 · ${K.rd}경주`;
+    $('#liveBox').innerHTML = `<h1>🏎️ 1등 할 카트를 골라 주세요!</h1><div class="clock" id="clk">${K.left}</div><div class="kcards">${KARTS.map((k, i) => `<div class="kcard" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></div>`).join('')}</div><div class="mvp" id="kInfo"></div><div class="startrow"><button class="btn" id="kGo" type="button">바로 출발 ▶</button><button class="btn ghost" id="kQuit" type="button">대기실로</button></div>`;
+    $('#kGo').addEventListener('click', () => { if(K.st === 'pick') K.left = 0; });
+    $('#kQuit').addEventListener('click', kartQuit);
+    kPub({left: K.left}); sfx.chime();
+    let n = 0;
+    K.tm = setInterval(() => {
+      n++;
+      $('#kInfo').innerHTML = `${K.alive ? '살아남은 사람' : '참가자'} <b>${K.alive ? K.alive.length : active().length}명</b> · 고른 사람 <b>${Object.keys(K.picks).length}명</b>`;
+      if(n % 5 === 0 && K.left > 0){ K.left--; const c = $('#clk'); c.textContent = K.left; c.classList.toggle('low', K.left <= 3); if(K.left <= 3 && K.left > 0) sfx.tick(); if(K.left > 0 && K.left % 3 === 0) kPub({left: K.left}); }
+      if(K.left <= 0){ clearInterval(K.tm); K.st = 'lock'; kPub(); $('#clk').textContent = '선택 끝!'; $('#kGo').disabled = true; K.tm = setTimeout(kartRace, 1300); }
+    }, 200);
+  }
+  function kartRace(){
+    if(H.phase !== 'kart') return;
+    K.st = 'race'; K.win = Math.floor(Math.random() * KARTS.length); kPub();
+    const cnt = KARTS.map(() => 0); Object.values(K.picks).forEach(c => cnt[c]++);
+    const T = KARTS.map((_, i) => i === K.win ? 11000 : 11000 * (1.05 + Math.random() * .09)), P = KARTS.map(() => ({a: .03 + Math.random() * .025, k: .8 + Math.random() * .7, f: Math.random()}));
+    $('#liveBox').innerHTML = `<h1>🏁 출발! 내 카트를 응원해 주세요</h1><div class="race">${KARTS.map((k, i) => `<div class="lane" id="kl${i}"><div class="bd" style="background:${k.c}">${i + 1}</div><div class="trk" style="border-color:${k.c}"><span class="flag">🏁</span><div class="an out" id="ka${i}" style="left:4%">${kCar(i)}</div></div><div class="rk" id="kr${i}">${cnt[i]}명</div></div>`).join('')}</div><div class="mvp">맞힌 사람만 다음 경주로 올라갑니다</div>`;
+    sfx.go();
+    const t0 = Date.now(), done = KARTS.map(() => false); let n = 0;
+    K.tm = setInterval(() => {
+      const ms = Date.now() - t0;
+      KARTS.forEach((_, i) => {
+        const u = Math.min(1, ms / T[i]), p = Math.min(1, u + P[i].a * Math.sin(2 * Math.PI * (P[i].k * u + P[i].f)) * 4 * u * (1 - u));
+        $('#ka' + i).style.left = (4 + p * 86) + '%';
+        if(u >= 1 && !done[i]){ done[i] = true; if(i === K.win){ $('#kl' + i).classList.add('done'); $('#kr' + i).textContent = '1등!'; sfx.fan(); } }
+      });
+      if(++n % 4 === 0 && ms < 11000) tone(90 + Math.random() * 40, .08, 'sawtooth', .04);
+      if(ms > Math.max(...T) + 1200){ clearInterval(K.tm); kartResult(); }
+    }, 60);
+  }
+  function kartResult(){
+    if(H.phase !== 'kart') return;
+    const w = K.win, k = KARTS[w], right = Object.keys(K.picks).filter(pid => K.picks[pid] === w && kElig(pid)), revive = !right.length;
+    if(!revive) K.alive = right;
+    const cp = right.length === 1 ? H.players[right[0]] : null;
+    K.st = cp ? 'champ' : 'res';
+    kPub({win: w, revive, champ: cp ? {pid: right[0], name: cp.name, team: cp.team} : null});
+    if(cp){
+      if(!H.played.includes('kart')){ H.played.push('kart'); saveTot(); }
+      $('#liveBox').innerHTML = `<h1>🏆 최종 우승</h1><div class="kchamp pop">${esc(cp.name)}<small>${esc(tlabel(cp.team))} · ${K.rd}경주 만에 우승!</small></div><div class="startrow"><button class="btn" id="kQuit" type="button">대기실로 ▶</button></div>`;
+      confetti(); sfx.fan(); setTimeout(sfx.chime, 500);
+    } else {
+      const names = !revive && right.length <= 16 ? right.map(pid => `<span>${esc(H.players[pid].name)}<small>${esc(tlabel(H.players[pid].team))}</small></span>`).join('') : '';
+      $('#liveBox').innerHTML = `<h1>${kCar(w)} 1등은 <span style="color:${k.c}">${k.n}</span> 카트!</h1><div class="kres">${revive ? '아무도 못 맞혔어요 😱<small>모두 부활! 같은 사람들끼리 한 번 더 합니다</small>' : `맞힌 사람 <b>${right.length}명</b><small>다음 경주로 올라갑니다</small>`}</div><div class="knames">${names}</div><div class="startrow"><button class="btn" id="kNext" type="button">다음 경주 ▶</button><button class="btn ghost" id="kQuit" type="button">여기서 끝내기</button></div>`;
+      $('#kNext').addEventListener('click', kartPick); sfx.fan();
+    }
+    $('#kQuit').addEventListener('click', kartQuit);
+  }
 
   /* 보너스 */
   const BV = PU > 1 ? [100, 300, 500, 1000] : [3, 5, 10];
@@ -795,6 +882,8 @@ function player(room){
     if(joined && !teams.includes(me.team)){ joined = false; me.team = null; renderPick(); show('pJoin'); $('#pNet').innerHTML = '<b>팀이 바뀌었어요. 우리 팀을 다시 골라 주세요!</b>'; return; }
     if(!joined){ return; }
     if(m.phase === 'end'){ joined = false; show('pWait'); $('#waitMsg').innerHTML = '게임이 끝났어요!'; $('#waitSub').innerHTML = '다시 하려면 큰 화면의 새 QR을 찍어 주세요.'; $('#waitIcon').textContent = '👋'; $('#changeBtn').hidden = true; return; }
+    if(m.phase !== 'kart' && kOn){ kOn = false; clearInterval(kTm); $('#arena').hidden = true; }
+    if(m.phase === 'kart'){ kart(m); return; }
     if(m.phase === 'lobby') waitScreen();
     else if(m.phase === 'count' || m.phase === 'play'){
       if(m.round === curRound) return;
@@ -809,6 +898,55 @@ function player(room){
       waitScreen(`우리 ${tw()} <span style="color:var(--ye)">${r.rank}위</span>!`, (m.prac ? '연습 경기 (점수 미반영)' : `이번 판 +${r.pt}점`) + ` · 평균 ${r.avg}`, r.rank === 1 ? '🏆' : r.rank <= 3 ? '🎉' : '👏');
     }
     else if(m.phase === 'final') waitScreen('최종 순위 발표!', '큰 화면을 봐 주세요 🥁', '🏆');
+  }
+
+  /* ── 우승 카트 맞히기 (개인전) ── */
+  let kOn = false, kKey = '', kRace = '', kPick = -1, kIn = false, kEnd = 0, kTm = null;
+  function kart(m){
+    if(playing) return;
+    const A = $('#arena'), rk = m.round + '/' + m.krd, key = rk + '|' + m.kst, inIt = !m.alive || m.alive.includes(me.pid);
+    kOn = true; A.hidden = false;
+    if(kRace !== rk){ kRace = rk; kPick = -1; kIn = false; }
+    const page = (ic, h, sub) => { clearInterval(kTm); A.innerHTML = `<div class="pwrap"><div class="kic">${ic}</div><h1>${h}</h1>${sub || ''}</div>`; };
+    const mine = () => kPick >= 0 ? `<p>내가 고른 카트: <b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b></p>` : '<p>이번 경주는 고르지 못했어요</p>';
+    if(m.kst === 'pick'){
+      kEnd = Date.now() + (m.left || 0) * 1000;
+      if(key === kKey) return;
+      kKey = key; kIn = inIt;
+      if(!inIt){ page('😢', '탈락했어요', '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); return; }
+      clearInterval(kTm);
+      A.innerHTML = `<div class="ahead"><span>🏎️ ${m.krd}경주</span><span class="tm" id="ktm"></span></div><div class="pwrap"><h1>1등 할 카트를 골라요!</h1><div class="kpick" id="kpk">${KARTS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="false" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></button>`).join('')}</div><p id="kmsg">시간 안에는 바꿀 수 있어요</p></div>`;
+      $('#kpk').addEventListener('pointerdown', e => {
+        const b = e.target.closest('[data-k]'); if(!b || b.disabled) return; e.preventDefault();
+        kPick = +b.dataset.k; $('#kpk').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('#kmsg').innerHTML = `<b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b> 카트를 골랐어요!`;
+        if(client) client.publish(base + 'p', JSON.stringify({t: 'kp', pid: me.pid, r: m.round, k: m.krd, c: kPick}), {qos: 1});
+        buzz(30); tone(700, .08, 'sine', .1);
+      });
+      kTm = setInterval(() => { const t = $('#ktm'); if(!t) return; const left = Math.max(0, Math.ceil((kEnd - Date.now()) / 1000)); t.textContent = left; t.classList.toggle('low', left <= 3); }, 200);
+      buzz(50); sfx.chime();
+      return;
+    }
+    if(key === kKey) return;
+    kKey = key;
+    if(m.kst === 'lock'){
+      clearInterval(kTm); const pk = $('#kpk');
+      if(pk){ pk.querySelectorAll('button').forEach(x => x.disabled = true); $('#kmsg').textContent = '선택 끝! 곧 출발해요'; const t = $('#ktm'); if(t) t.textContent = '끝'; }
+      else page('⏳', '곧 출발해요', '<p>큰 화면을 봐 주세요</p>');
+    }
+    else if(m.kst === 'race'){ kIn ? page('🏁', '출발!', mine() + '<p>큰 화면을 봐 주세요</p>') : page('👀', '경주 중!', '<p>큰 화면에서 응원해 주세요</p>'); }
+    else if(m.kst === 'res'){
+      const w = KARTS[m.win] || KARTS[0], was = `<p>1등은 <b style="color:${w.c}">${w.n}</b> 카트였어요</p>`;
+      if(!kIn) page('👀', '응원해 주세요', was);
+      else if(m.revive){ page('😅', '모두 부활!', was + '<p>아무도 못 맞혀서 한 번 더 해요</p>'); }
+      else if(inIt){ page('🎉', '맞혔어요!', was + '<p>다음 경주로 올라갑니다</p>'); sfx.fan(); buzz([60, 60, 60]); }
+      else { page('😢', '아쉽게 탈락', was + '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); buzz(200); }
+    }
+    else if(m.kst === 'champ'){
+      const c = m.champ || {};
+      if(c.pid === me.pid){ page('🏆', '최종 우승!', '<p>축하합니다! 앞으로 나와 주세요</p>'); sfx.fan(); buzz([100, 60, 100, 60, 200]); }
+      else page('🏆', `최종 우승<br><span style="color:var(--ye)">${esc(c.name || '')}</span>`, '<p>축하의 박수를 보내 주세요!</p>');
+    }
   }
 
   /* ── 게임 실행 ── */
