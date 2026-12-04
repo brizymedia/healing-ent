@@ -274,6 +274,7 @@ input{font:inherit;color:inherit}
           <button class="btn" id="goBtn" type="button" disabled>▶ 게임 시작</button>
           <button class="btn ghost" id="bonusBtn" type="button">🎁 보너스</button>
           <button class="btn ghost" id="finalBtn" type="button">🏆 최종 결과</button>
+          <button class="btn ghost endGame" type="button" hidden>🔄 게임 종료·리셋</button>
         </div>
       </div>
       <div class="panel">
@@ -301,7 +302,7 @@ input{font:inherit;color:inherit}
     <h1>🏆 두근두근 최종 순위</h1>
     <div class="rest" id="rest"></div>
     <div class="podium" id="podium"></div>
-    <div class="startrow"><button class="btn" id="revealBtn" type="button">순위 공개 ▶</button><button class="btn ghost" id="backBtn" type="button">대기실로</button></div>
+    <div class="startrow"><button class="btn" id="revealBtn" type="button">순위 공개 ▶</button><button class="btn ghost" id="backBtn" type="button">대기실로</button><button class="btn ghost endGame" type="button" hidden>🔄 게임 종료·리셋</button></div>
   </div>
 </section>
 
@@ -350,7 +351,7 @@ const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
   mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
-  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true}
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
 const PU = EV && EV.unit || 1;                 // 팀 점수 단위 (100이면 1위 1000점)
@@ -687,6 +688,19 @@ function host(){
   $('#backBtn').addEventListener('click', toLobby);
   $('#fsBtn').addEventListener('click', () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} });
 
+  /* 게임 종료: 점수·판 기록·입장 인원을 모두 지우고 새 방(새 QR)에서 처음부터 */
+  if(EV && EV.endbtn) document.querySelectorAll('.endGame').forEach(btn => {
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      if(!confirm('게임을 끝내고 점수·게임 기록·입장 인원을 모두 지울까요?\n새 QR이 나오고, 참가자는 다시 찍고 들어와야 해요.')) return;
+      H.teams.forEach(t => H.total[t] = 0); H.played = []; H.round = 0; saveTot(); store('room-' + (EVK || ''), rid(4));
+      let gone = false; const go = () => { if(!gone){ gone = true; location.replace(location.pathname + '?ev=' + EVK); } };
+      H.phase = 'end';
+      if(H.client) H.client.publish(H.base + 'h', JSON.stringify({phase: 'end', round: 0, teams: H.teams, title, at: Date.now()}), {qos: 1, retain: true}, go);
+      setTimeout(go, 1500);
+    });
+  });
+
   /* 새 행사용으로 점수 지우기: 주소 끝에 &reset=1 */
   if(Q.get('reset')){ H.teams.forEach(t => H.total[t] = 0); H.played = []; H.round = 0; saveTot(); store('room-' + (EVK || ''), rid(4)); location.replace(location.pathname + (EVK ? '?ev=' + EVK : '')); }
   renderLobby();
@@ -744,6 +758,7 @@ function player(room){
     if(m.teams && m.teams.join() !== teams.join()){ teams = m.teams; renderPick(); }
     if(joined && !teams.includes(me.team)){ joined = false; me.team = null; renderPick(); show('pJoin'); $('#pNet').innerHTML = '<b>팀이 바뀌었어요. 우리 팀을 다시 골라 주세요!</b>'; return; }
     if(!joined){ return; }
+    if(m.phase === 'end'){ joined = false; show('pWait'); $('#waitMsg').innerHTML = '게임이 끝났어요!'; $('#waitSub').innerHTML = '다시 하려면 큰 화면의 새 QR을 찍어 주세요.'; $('#waitIcon').textContent = '👋'; $('#changeBtn').hidden = true; return; }
     if(m.phase === 'lobby') waitScreen();
     else if(m.phase === 'count' || m.phase === 'play'){
       if(m.round === curRound) return;
