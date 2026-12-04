@@ -25,6 +25,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-
 input{font:inherit;color:inherit}
 .th-gold{--mint:#FFD27A;--sky:#E9B7FF;background:radial-gradient(1000px 650px at 12% 0%,#5B2A86 0%,transparent 60%),radial-gradient(900px 600px at 92% 100%,#7A4A12 0%,transparent 60%),#140C2E}
 .th-gold .btn{background:linear-gradient(135deg,#F7C85C,#E89B2D)}
+.th-xmas{--mint:#FFD27A;--sky:#F5C9C9;background:radial-gradient(1000px 650px at 12% 0%,#7A1830 0%,transparent 60%),radial-gradient(900px 600px at 92% 100%,#1F5A40 0%,transparent 60%),#0F1533}.th-xmas .btn{background:linear-gradient(135deg,#F7C85C,#E89B2D)}.th-xmas #bigQr{background:url(dn-b.webp) center bottom/100% auto no-repeat,#FEF6EB;color:#14193C}.th-xmas #bigQr::before,.th-xmas #bigQr::after{content:'';position:absolute;top:0;height:36vh;width:17vh;background:url(dn-l.webp) left top/contain no-repeat;pointer-events:none}.th-xmas #bigQr::before{left:0}.th-xmas #bigQr::after{right:0;background-image:url(dn-r.webp);background-position:right top}.th-xmas #bigQr .qr{width:min(84vh,56vw);position:relative;z-index:1;box-shadow:0 1.2vh 4vh rgba(20,25,60,.25)}.th-xmas #bigQr .side{position:relative;z-index:1;background:rgba(254,246,235,.9);border-radius:3vh;padding:3vh 2vw;box-shadow:0 1vh 3vh rgba(20,25,60,.12)}.th-xmas #bigQr h1 em,.th-xmas #bigQr .say,.th-xmas #bigQr .num span{color:#8E1B2C}.th-xmas #bigQr .btn{color:#1A1200}
 .tcount{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .tcount button{background:rgba(0,0,0,.25);border:2px solid transparent;border-radius:999px;padding:.35rem .8rem;font-weight:800;font-size:.9rem}
 .tcount button[aria-pressed="true"]{border-color:var(--mint);background:rgba(255,255,255,.12)}
@@ -248,7 +249,7 @@ input{font:inherit;color:inherit}
     <div class="qr" id="bqr"></div>
     <div class="side">
       <img src="../../assets/img/logo-h-white.svg" alt="">
-      <h1><em>힐링</em> 오락실<small id="bTitle"></small></h1>
+      <h1><em class="brn">힐링</em> 오락실<small id="bTitle"></small></h1>
       <div class="say">📱 휴대폰 카메라로<br>QR을 찍어 주세요!</div>
       <div class="no">방 번호 <span id="bRoom"></span></div>
       <div class="num"><span id="bCount">0</span> 명 입장</div>
@@ -258,7 +259,7 @@ input{font:inherit;color:inherit}
   </div>
   <div class="hbar">
     <div class="brand"><img src="../../assets/img/logo-h-white.svg" alt=""></div>
-    <div class="t" id="hTitle"><em>힐링</em> 오락실</div>
+    <div class="t" id="hTitle"><em class="brn">힐링</em> 오락실</div>
     <div class="sp"></div>
     <span class="net" id="hNet">연결 중…</span>
     <button class="ib" id="fsBtn" type="button">⛶ 전체화면</button>
@@ -318,7 +319,7 @@ input{font:inherit;color:inherit}
 <section class="scr" id="pJoin" hidden>
   <div class="pwrap">
     <div class="brand"><img src="../../assets/img/logo-h-white.svg" alt=""></div>
-    <h1><em>힐링</em> 오락실<br><span id="pEv" style="font-size:.6em"></span></h1>
+    <h1><em class="brn">힐링</em> 오락실<br><span id="pEv" style="font-size:.6em"></span></h1>
     <div class="field"><label for="nick">이름 (별명도 좋아요)</label><input id="nick" maxlength="8" placeholder="예: 김대표" autocomplete="off"></div>
     <div class="field"><label id="tWord">우리 팀</label><div class="tpick" id="tPick"></div></div>
     <button class="btn" id="joinBtn" type="button" disabled>입장하기</button>
@@ -359,11 +360,16 @@ const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
   mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
-  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true, practice: true, hidetot: true}
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true, practice: true, hidetot: true},
+  dongnyeok: {title: '동녘골프회 2026 송년회', brand: '동녘', teams: null, theme: 'th-xmas', unit: 100, bigqr: true, endbtn: true, practice: true, hidetot: true, logo: '../../assets/img/logo-h.svg'}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
 const PU = EV && EV.unit || 1;                 // 팀 점수 단위 (100이면 1위 1000점)
 if(EV && EV.theme) document.body.classList.add(EV.theme);
+const BR = EV && EV.brand || '힐링';
+document.querySelectorAll('.brn').forEach(e => e.textContent = BR);
+if(EV && EV.brand) document.title = BR + ' 오락실';
+if(EV && EV.logo){ const li = document.querySelector('#bigQr .side img'); if(li) li.src = EV.logo; }
 const numTeams = n => Array.from({length: n}, (_, i) => String(i + 1));
 function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('he-arcade-' + k)); localStorage.setItem('he-arcade-' + k, JSON.stringify(v)); }catch(e){ return null; } }
 const rid = n => Array.from({length: n}, () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 32)]).join('');
@@ -457,7 +463,7 @@ function host(){
   if(PU > 1){ store('unit-' + (EVK || ''), PU); if(oldUnit) store('total-' + (EVK || ''), H.total); }
   const saveTot = () => { store('total-' + (EVK || ''), H.total); store('played-' + (EVK || ''), H.played); store('round-' + (EVK || ''), H.round); };
   const title = EV ? EV.title : '';
-  $('#hTitle').innerHTML = `<em>힐링</em> 오락실${title ? ' · ' + esc(title) : ''}`;
+  $('#hTitle').innerHTML = `<em>${esc(BR)}</em> 오락실${title ? ' · ' + esc(title) : ''}`;
   $('#roomNo').textContent = H.room;
   show('hLobby');
 
