@@ -93,6 +93,11 @@ input{font:inherit;color:inherit}
 .srow .fill{height:100%;border-radius:999px;transition:width .5s}
 .srow .v{font-family:var(--en);width:3.6rem;text-align:right;font-size:1.2rem}
 .startrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.prac{display:flex;align-items:center;gap:10px;margin-top:12px;padding:.6rem 1rem;border-radius:14px;background:rgba(0,0,0,.25);border:2px solid transparent;font-weight:800;font-size:1.05rem;cursor:pointer;width:fit-content}
+.prac input{width:1.5rem;height:1.5rem;accent-color:var(--ye)}
+.prac small{font-weight:600;color:var(--sub)}
+.prac.on{border-color:var(--ye);background:rgba(255,213,74,.14)}
+.pracTag{display:inline-block;background:var(--ye);color:#2A1C00;border-radius:999px;padding:.1em .7em;font-size:.6em;vertical-align:middle;margin-left:.4em}
 
 /* 진행 중 */
 .live{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:0 4vw 3vh}
@@ -270,6 +275,7 @@ input{font:inherit;color:inherit}
       <div class="panel">
         <h2>🎮 게임 고르기</h2>
         <div class="games" id="gList"></div>
+        <label class="prac" id="pracBox" hidden><input type="checkbox" id="pracChk"> 연습 경기 <small>체크하면 이번 판 점수는 반영하지 않아요</small></label>
         <div class="startrow">
           <button class="btn" id="goBtn" type="button" disabled>▶ 게임 시작</button>
           <button class="btn ghost" id="bonusBtn" type="button">🎁 보너스</button>
@@ -351,7 +357,7 @@ const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
   mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
-  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true}
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true, practice: true}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
 const PU = EV && EV.unit || 1;                 // 팀 점수 단위 (100이면 1위 1000점)
@@ -545,13 +551,14 @@ function host(){
   }
 
   /* 게임 진행 */
+  if(EV && EV.practice){ $('#pracBox').hidden = false; $('#pracChk').addEventListener('change', () => { $('#pracBox').classList.toggle('on', $('#pracChk').checked); $('#goBtn').textContent = $('#pracChk').checked ? '▶ 연습 시작' : '▶ 게임 시작'; }); }
   $('#goBtn').addEventListener('click', () => {
     if(!H.game) return;
     if(!H.client || !H.client.connected){ alert('중계 서버에 아직 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.'); return; }
-    H.round++; H.scores = {}; H.phase = 'count'; H.seed = Math.floor(Math.random() * 1e9); saveTot();
+    H.round++; H.scores = {}; H.phase = 'count'; H.seed = Math.floor(Math.random() * 1e9); H.prac = !!(EV && EV.practice && $('#pracChk').checked); saveTot();
     const g = GAMES[H.game];
     pub({dur: g.dur, seed: H.seed});
-    show('hLive'); $('#hLiveTitle').textContent = `${g.e} ${g.name} · ${H.round}판`;
+    show('hLive'); $('#hLiveTitle').textContent = `${g.e} ${g.name} · ` + (H.prac ? '연습 경기 (점수 미반영)' : `${H.round}판`);
     let n = 3;
     const box = $('#liveBox');
     const cd = () => {
@@ -628,14 +635,14 @@ function host(){
     const isRace = H.game === 'race' && H.race;
     if(isRace){ const R = H.race; st.forEach(s => s.key = s.n ? (R.fin[s.t] != null ? 100 - R.fin[s.t] : (R.prog[s.t] || 0)) : -1); st.sort((a, b) => b.key - a.key); }
     let rank = 0, prev = null;
-    st.forEach((s, k) => { const kv = isRace ? s.key : s.avg; if(kv !== prev){ rank = k; prev = kv; } s.rank = rank; s.pt = s.n ? (ROUND_PTS[rank] || 1) * PU : 0; H.total[s.t] += s.pt; });
-    if(!H.played.includes(H.game)) H.played.push(H.game);
+    st.forEach((s, k) => { const kv = isRace ? s.key : s.avg; if(kv !== prev){ rank = k; prev = kv; } s.rank = rank; s.pt = s.n && !H.prac ? (ROUND_PTS[rank] || 1) * PU : 0; H.total[s.t] += s.pt; });
+    if(!H.prac && !H.played.includes(H.game)) H.played.push(H.game);
     H.phase = 'result'; saveTot();
     const res = {}; st.forEach(s => res[s.t] = {rank: s.rank + 1, pt: s.pt, avg: s.avg});
-    pub({res});
+    pub({res, prac: H.prac});
     const m = mvp();
-    $('#liveBox').innerHTML = `<h1>${g.e} ${g.name} 결과</h1><div class="res">${st.map((s, k) =>
-      `<div class="rr${s.rank === 0 && s.n ? ' first' : ''}" style="animation-delay:${(st.length - k) * .2}s"><span class="rk">${s.rank + 1}위</span>${esc(tlabel(s.t))}<span class="avg">평균 ${s.avg}${g.unit} · ${s.n}명</span><span class="pt">+${s.pt}점</span></div>`).join('')}</div>
+    $('#liveBox').innerHTML = `<h1>${g.e} ${g.name} 결과${H.prac ? '<span class="pracTag">연습</span>' : ''}</h1><div class="res">${st.map((s, k) =>
+      `<div class="rr${s.rank === 0 && s.n ? ' first' : ''}" style="animation-delay:${(st.length - k) * .2}s"><span class="rk">${s.rank + 1}위</span>${esc(tlabel(s.t))}<span class="avg">평균 ${s.avg}${g.unit} · ${s.n}명</span><span class="pt">${H.prac ? '연습' : `+${s.pt}점`}</span></div>`).join('')}</div>
       ${m ? `<div class="mvp">🌟 이번 판 최고: <b>${esc(m.name)}</b> (${esc(tlabel(m.team))}) ${m.s}${g.unit}</div>` : ''}
       <div class="startrow"><button class="btn" id="toLobby" type="button">대기실로 ▶</button></div>`;
     sfx.fan();
@@ -769,7 +776,7 @@ function player(room){
     else if(m.phase === 'result' && m.res && m.res[me.team]){
       if(playing){ if(forceEnd) forceEnd(); return; }
       const r = m.res[me.team];
-      waitScreen(`우리 ${tw()} <span style="color:var(--ye)">${r.rank}위</span>!`, `이번 판 +${r.pt}점 · 평균 ${r.avg}`, r.rank === 1 ? '🏆' : r.rank <= 3 ? '🎉' : '👏');
+      waitScreen(`우리 ${tw()} <span style="color:var(--ye)">${r.rank}위</span>!`, (m.prac ? '연습 경기 (점수 미반영)' : `이번 판 +${r.pt}점`) + ` · 평균 ${r.avg}`, r.rank === 1 ? '🏆' : r.rank <= 3 ? '🎉' : '👏');
     }
     else if(m.phase === 'final') waitScreen('최종 순위 발표!', '큰 화면을 봐 주세요 🥁', '🏆');
   }
