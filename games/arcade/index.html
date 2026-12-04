@@ -52,10 +52,10 @@ input{font:inherit;color:inherit}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .qr{background:#fff;border-radius:18px;padding:10px;width:min(100%,32vh)}
 .qr svg{display:block;width:100%;height:auto}
-#bigQr{position:fixed;inset:0;z-index:6;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:2vh 4vw;padding:2vh 2vw;text-align:center;overflow:auto;background:radial-gradient(1000px 650px at 12% 0%,#5B2A86 0%,transparent 60%),radial-gradient(900px 600px at 92% 100%,#7A4A12 0%,transparent 60%),#140C2E}
+#bigQr{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:3vw;padding:2vh 2vw;text-align:center;overflow:auto;background:radial-gradient(1000px 650px at 12% 0%,#5B2A86 0%,transparent 60%),radial-gradient(900px 600px at 92% 100%,#7A4A12 0%,transparent 60%),#140C2E}
 #bigQr[hidden]{display:none}
-#bigQr .qr{width:min(92vh,62vw);padding:1.2vh;border-radius:2.4vh}
-#bigQr .side{display:flex;flex-direction:column;align-items:center;gap:2.2vh;width:min(92vw,32vw)}
+#bigQr .qr{flex:none;width:min(92vh,60vw);padding:1.2vh;border-radius:2.4vh}
+#bigQr .side{display:flex;flex-direction:column;align-items:center;gap:2.2vh;width:32vw;min-width:0}
 #bigQr .side img{width:min(100%,38vh)}
 #bigQr h1{font-size:clamp(1.4rem,3vw,3.4rem);line-height:1.25}
 #bigQr h1 small{display:block;font-size:.62em}
@@ -64,7 +64,7 @@ input{font:inherit;color:inherit}
 #bigQr .no{font-size:clamp(1.6rem,3.4vw,4rem);font-weight:900}
 #bigQr .num{font-size:clamp(1.2rem,2.2vw,2.4rem);font-weight:900}
 #bigQr .num span{font-size:1.9em;color:var(--mint)}
-@media (orientation:portrait){#bigQr .qr{width:min(94vw,62vh)}#bigQr .side{width:94vw}}
+@media (orientation:portrait){#bigQr{flex-direction:column;justify-content:safe center;gap:2vh}#bigQr .qr{width:min(94vw,56vh)}#bigQr .side{width:94vw;gap:1.2vh}#bigQr .side img{width:22vh}}
 .join{font-size:1.35rem;font-weight:900}
 .join small{display:block;font-size:.72rem;color:var(--sub);font-weight:600;word-break:break-all}
 .cnt{font-family:var(--en);font-size:2.6rem;font-weight:800;color:var(--mint);line-height:1}
