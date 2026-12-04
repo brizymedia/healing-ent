@@ -387,16 +387,16 @@ const rid = n => Array.from({length: n}, () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ
 
 /* 게임 목록 — 점수는 높을수록 좋게 통일 */
 const GAMES = {
-  tap:    {e:'🔥', name:'연타 경주',   dur:10, pdur:5, desc:'10초 동안 버튼을 최대한 많이 누르기', unit:'번'},
-  bubble: {e:'🫧', name:'비눗방울 톡톡', dur:15, pdur:6, desc:'15초 동안 비눗방울을 많이 터뜨리기', unit:'개'},
-  react:  {e:'⚡', name:'번개 반응',   dur:20, pdur:7, desc:'초록색으로 바뀌는 순간 누르기 (3번)', unit:'점'},
-  stop:   {e:'🎯', name:'딱 멈춰!',    dur:20, pdur:7, desc:'움직이는 막대를 가운데에 멈추기 (3번)', unit:'점'},
-  mug:    {e:'🌸', name:'무궁화 꽃이 피었습니다', dur:25, pdur:10, desc:'술래가 뒤돌면 마구 눌러 앞으로! 돌아보면 얼음!', unit:'걸음'},
-  mole:   {e:'🐹', name:'두더지 잡기', dur:20, pdur:7, desc:'두더지 1점 · 금두더지 3점 · 폭탄은 −2점', unit:'점'},
-  race:   {e:'🏃', name:'왕복 달리기', dur:40, pdur:12, desc:'우리 동물이 깃발 찍고 돌아오기! 누를수록 빨라져요', unit:'번'},
-  catch:  {e:'🔮', name:'구슬 받기', dur:20, pdur:7, desc:'떨어지는 구슬을 바구니로 받기! 금구슬 3점 · 폭탄은 −2점', unit:'점'},
-  shout:  {e:'📣', name:'함성 데시벨', dur:8, pdur:4, desc:'휴대폰에 대고 크게 소리 질러! 크고 길수록 점수가 올라가요', unit:'점'},
-  num:    {e:'🔢', name:'숫자 순서 누르기', dur:20, pdur:7, desc:'1부터 차례대로 빨리 누르기', unit:'개'}
+  tap:    {e:'🔥', name:'연타 경주',   dur:15, pdur:5, desc:'15초 동안 버튼을 최대한 많이 누르기', unit:'번'},
+  bubble: {e:'🫧', name:'비눗방울 톡톡', dur:25, pdur:6, desc:'25초 동안 비눗방울을 많이 터뜨리기', unit:'개'},
+  react:  {e:'⚡', name:'번개 반응',   dur:30, pdur:7, desc:'초록색으로 바뀌는 순간 누르기 (3번)', unit:'점'},
+  stop:   {e:'🎯', name:'딱 멈춰!',    dur:30, pdur:7, desc:'움직이는 막대를 가운데에 멈추기 (3번)', unit:'점'},
+  mug:    {e:'🌸', name:'무궁화 꽃이 피었습니다', dur:35, pdur:10, desc:'술래가 뒤돌면 마구 눌러 앞으로! 돌아보면 얼음!', unit:'걸음'},
+  mole:   {e:'🐹', name:'두더지 잡기', dur:30, pdur:7, desc:'두더지 1점 · 금두더지 3점 · 폭탄은 −2점', unit:'점'},
+  race:   {e:'🏃', name:'왕복 달리기', dur:55, pdur:12, desc:'우리 동물이 깃발 찍고 돌아오기! 누를수록 빨라져요', unit:'번'},
+  catch:  {e:'🔮', name:'구슬 받기', dur:30, pdur:7, desc:'떨어지는 구슬을 바구니로 받기! 금구슬 3점 · 폭탄은 −2점', unit:'점'},
+  shout:  {e:'📣', name:'함성 데시벨', dur:12, pdur:4, desc:'휴대폰에 대고 크게 소리 질러! 크고 길수록 점수가 올라가요', unit:'점'},
+  num:    {e:'🔢', name:'숫자 순서 누르기', dur:30, pdur:7, desc:'1부터 차례대로 빨리 누르기', unit:'개'}
 };
 const MIC = {audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}};
 const ROUND_PTS = [10, 8, 6, 5, 4, 3, 2, 1];
