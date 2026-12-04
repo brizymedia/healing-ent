@@ -326,9 +326,10 @@ const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
   mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
-  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold'}
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
+const PU = EV && EV.unit || 1;                 // 팀 점수 단위 (100이면 1위 1000점)
 if(EV && EV.theme) document.body.classList.add(EV.theme);
 const numTeams = n => Array.from({length: n}, (_, i) => String(i + 1));
 function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('he-arcade-' + k)); localStorage.setItem('he-arcade-' + k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -416,7 +417,11 @@ function host(){
     phase: 'lobby', client: null, base: ''
   };
   store('room-' + (EVK || ''), H.room);
-  const savedTot = store('total-' + (EVK || '')); H.teams.forEach(t => H.total[t] = savedTot && savedTot[t] || 0);
+  let savedTot = store('total-' + (EVK || ''));
+  // 점수 단위를 바꾸기 전에 저장된 점수는 한 번만 같은 단위로 올림
+  const oldUnit = PU > 1 && !store('unit-' + (EVK || ''));
+  H.teams.forEach(t => H.total[t] = (savedTot && savedTot[t] || 0) * (oldUnit ? PU : 1));
+  if(PU > 1){ store('unit-' + (EVK || ''), PU); if(oldUnit) store('total-' + (EVK || ''), H.total); }
   const saveTot = () => { store('total-' + (EVK || ''), H.total); store('played-' + (EVK || ''), H.played); store('round-' + (EVK || ''), H.round); };
   const title = EV ? EV.title : '';
   $('#hTitle').innerHTML = `<em>힐링</em> 오락실${title ? ' · ' + esc(title) : ''}`;
@@ -589,7 +594,7 @@ function host(){
     const isRace = H.game === 'race' && H.race;
     if(isRace){ const R = H.race; st.forEach(s => s.key = s.n ? (R.fin[s.t] != null ? 100 - R.fin[s.t] : (R.prog[s.t] || 0)) : -1); st.sort((a, b) => b.key - a.key); }
     let rank = 0, prev = null;
-    st.forEach((s, k) => { const kv = isRace ? s.key : s.avg; if(kv !== prev){ rank = k; prev = kv; } s.rank = rank; s.pt = s.n ? (ROUND_PTS[rank] || 1) : 0; H.total[s.t] += s.pt; });
+    st.forEach((s, k) => { const kv = isRace ? s.key : s.avg; if(kv !== prev){ rank = k; prev = kv; } s.rank = rank; s.pt = s.n ? (ROUND_PTS[rank] || 1) * PU : 0; H.total[s.t] += s.pt; });
     if(!H.played.includes(H.game)) H.played.push(H.game);
     H.phase = 'result'; saveTot();
     const res = {}; st.forEach(s => res[s.t] = {rank: s.rank + 1, pt: s.pt, avg: s.avg});
@@ -606,7 +611,7 @@ function host(){
 
   /* 보너스 */
   $('#bonusBtn').addEventListener('click', () => {
-    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}</span><div>${[3, 5, 10].map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div></div>`).join('');
+    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}</span><div>${(PU > 1 ? [100, 300, 500, 1000] : [3, 5, 10]).map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div></div>`).join('');
     $('#bonusModal').hidden = false;
   });
   $('#bonusClose').addEventListener('click', () => $('#bonusModal').hidden = true);
