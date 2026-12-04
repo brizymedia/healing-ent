@@ -85,7 +85,7 @@ input{font:inherit;color:inherit}
 .right{display:flex;flex-direction:column;gap:16px;min-height:0}
 .right>.panel:first-child{flex:none;overflow:visible}
 .right>.panel:last-child{flex:1}
-.score{display:flex;flex-direction:column;gap:6px}
+.score{display:flex;flex-direction:column;gap:6px}.score[hidden]{display:none}.tothid{padding:1.2rem;text-align:center;font-weight:800;opacity:.75}#totBtn{margin-left:.8em;color:#fff}#bigQr .wait{font-size:clamp(1rem,1.7vw,1.9rem);font-weight:800;opacity:.9}
 .srow{display:flex;align-items:center;gap:10px;font-weight:900}
 .srow .bd{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;color:#0B1A3D;font-family:var(--en);flex:none}
 .srow .nm{width:4.5rem}
@@ -252,6 +252,7 @@ input{font:inherit;color:inherit}
       <div class="say">📱 휴대폰 카메라로<br>QR을 찍어 주세요!</div>
       <div class="no">방 번호 <span id="bRoom"></span></div>
       <div class="num"><span id="bCount">0</span> 명 입장</div>
+      <div class="wait">⏳ 잠시만 기다려 주세요. 곧 시작합니다!</div>
       <button class="btn" id="bClose" type="button">게임 고르기 ▶</button>
     </div>
   </div>
@@ -278,14 +279,15 @@ input{font:inherit;color:inherit}
         <label class="prac" id="pracBox" hidden><input type="checkbox" id="pracChk"> 연습 경기 <small>체크하면 이번 판 점수는 반영하지 않아요</small></label>
         <div class="startrow">
           <button class="btn" id="goBtn" type="button" disabled>▶ 게임 시작</button>
+          <button class="btn ghost" id="waitBtn" type="button" hidden>⏸ 대기 화면</button>
           <button class="btn ghost" id="bonusBtn" type="button">🎁 보너스</button>
           <button class="btn ghost" id="finalBtn" type="button">🏆 최종 결과</button>
           <button class="btn ghost endGame" type="button" hidden>🔄 게임 종료·리셋</button>
         </div>
       </div>
       <div class="panel">
-        <h2>📊 누적 점수</h2>
-        <div class="score" id="totBoard"></div>
+        <h2>📊 누적 점수<button class="ib" id="totBtn" type="button" hidden>👁 점수 보기</button></h2>
+        <div class="score" id="totBoard"></div><div class="tothid" id="totHid" hidden>🙈 점수는 가려 두었어요. 「점수 보기」를 누르면 나옵니다.</div>
       </div>
     </div>
   </div>
@@ -357,7 +359,7 @@ const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
   mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
-  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true, practice: true}
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold', unit: 100, bigqr: true, endbtn: true, practice: true, hidetot: true}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
 const PU = EV && EV.unit || 1;                 // 팀 점수 단위 (100이면 1위 1000점)
@@ -490,15 +492,20 @@ function host(){
     $('#qr').style.cursor = 'pointer'; $('#qr').title = '누르면 크게 보기';
     $('#qr').addEventListener('click', () => $('#bigQr').hidden = false);
     $('#bClose').addEventListener('click', () => $('#bigQr').hidden = true);
+    $('#waitBtn').hidden = false; $('#waitBtn').addEventListener('click', () => $('#bigQr').hidden = false);
   }
 
   const active = () => Object.entries(H.players).filter(([, p]) => Date.now() - p.seen < 45000);
+  const totOn = () => !(EV && EV.hidetot) || !!H.showTot;
+  const applyTot = () => { const on = totOn(); $('#totBoard').hidden = !on; $('#totHid').hidden = on; $('#totBtn').hidden = !(EV && EV.hidetot); $('#totBtn').textContent = on ? '🙈 점수 가리기' : '👁 점수 보기'; };
+  $('#totBtn').addEventListener('click', () => { H.showTot = !H.showTot; applyTot(); });
   const renderLobby = () => {
     const a = active();
     $('#pCount').textContent = a.length;
     $('#bCount').textContent = a.length;
     $('#tGrid').innerHTML = H.teams.map(t => { const m = a.filter(([, p]) => p.team === t);
       return `<div class="tcell" style="border-left:5px solid ${tcolor(t)}"><b>${tlabel(t)}<i>${m.length}명</i></b><p>${m.map(([, p]) => esc(p.name)).join(' · ') || '&nbsp;'}</p></div>`; }).join('');
+    applyTot();
     const max = Math.max(1, ...H.teams.map(t => H.total[t]));
     $('#totBoard').innerHTML = H.teams.map(t => `<div class="srow"><div class="bd" style="background:${tcolor(t)}">${esc(t)}</div><div class="nm">${tlabel(t)}</div><div class="track"><div class="fill" style="width:${H.total[t] / max * 100}%;background:${tcolor(t)}"></div></div><div class="v">${H.total[t]}</div></div>`).join('');
   };
@@ -648,12 +655,12 @@ function host(){
     sfx.fan();
     $('#toLobby').addEventListener('click', toLobby);
   }
-  function toLobby(){ H.phase = 'lobby'; H.game = null; pub(); renderGames(); renderLobby(); show('hLobby'); }
+  function toLobby(){ H.showTot = false; H.phase = 'lobby'; H.game = null; pub(); renderGames(); renderLobby(); show('hLobby'); }
 
   /* 보너스 */
   const BV = PU > 1 ? [100, 300, 500, 1000] : [3, 5, 10];
   $('#bonusBtn').addEventListener('click', () => {
-    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}<b>지금 ${H.total[t] || 0}점</b></span><div>${BV.map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div><div>${BV.map(v => `<button type="button" class="minus" data-bt="${t}" data-bv="${-v}">−${v}</button>`).join('')}</div></div>`).join('');
+    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}${totOn() ? `<b>지금 ${H.total[t] || 0}점</b>` : ''}</span><div>${BV.map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div><div>${BV.map(v => `<button type="button" class="minus" data-bt="${t}" data-bv="${-v}">−${v}</button>`).join('')}</div></div>`).join('');
     $('#bonusModal').hidden = false;
   });
   $('#bonusClose').addEventListener('click', () => $('#bonusModal').hidden = true);
