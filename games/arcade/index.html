@@ -325,7 +325,8 @@ const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884
 const OVERRIDE = Q.get('broker');            // 시험용
 const EVENTS = {
   dheritage: {title: '디헤리티지 창업포럼', teams: ['A','B','C','D','E','H']},
-  mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'}
+  mzhk: {title: '행경8090 미모회 송년의 밤', teams: null, theme: 'th-gold'},
+  gwanak: {title: '관국연 송년회 및 퇴임식', teams: null, theme: 'th-gold'}
 };
 const EVK = Q.get('ev'); const EV = EVENTS[EVK] || null;
 if(EV && EV.theme) document.body.classList.add(EV.theme);
