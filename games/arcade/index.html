@@ -541,8 +541,9 @@ function host(){
 
   const active = () => Object.entries(H.players).filter(([, p]) => Date.now() - p.seen < 45000);
   const totOn = () => !(EV && EV.hidetot) || !!H.showTot;
-  const applyTot = () => { const on = totOn(); $('#totBoard').hidden = !on; $('#totHid').hidden = on; $('#totBtn').hidden = !(EV && EV.hidetot); $('#totBtn').textContent = on ? '🙈 점수 가리기' : '👁 점수 보기'; };
-  $('#totBtn').addEventListener('click', () => { H.showTot = !H.showTot; applyTot(); });
+  const totAnon = () => !!(EV && EV.hidetot) && H.showTot === 1;   // 점수만 보이고 팀 이름은 가린 단계
+  const applyTot = () => { const on = totOn(); $('#totBoard').hidden = !on; $('#totHid').hidden = on; $('#totBtn').hidden = !(EV && EV.hidetot); $('#totBtn').textContent = !on ? '👁 점수 보기' : totAnon() ? '👁 팀 이름 보기' : '🙈 점수 가리기'; };
+  $('#totBtn').addEventListener('click', () => { H.showTot = ((+H.showTot || 0) + 1) % 3; renderLobby(); });
   const renderLobby = () => {
     const a = active();
     $('#pCount').textContent = a.length;
@@ -551,7 +552,8 @@ function host(){
       return `<div class="tcell" style="border-left:5px solid ${tcolor(t)}"><b>${tlabel(t)}<i>${m.length}명</i></b><p>${m.map(([, p]) => esc(p.name)).join(' · ') || '&nbsp;'}</p></div>`; }).join('');
     applyTot();
     const max = Math.max(1, ...H.teams.map(t => H.total[t]));
-    $('#totBoard').innerHTML = H.teams.map(t => `<div class="srow"><div class="bd" style="background:${tcolor(t)}">${esc(t)}</div><div class="nm">${tlabel(t)}</div><div class="track"><div class="fill" style="width:${H.total[t] / max * 100}%;background:${tcolor(t)}"></div></div><div class="v">${H.total[t]}</div></div>`).join('');
+    const anon = totAnon(), rows = EV && EV.hidetot ? H.teams.slice().sort((a, b) => H.total[b] - H.total[a]) : H.teams;
+    $('#totBoard').innerHTML = rows.map((t, k) => `<div class="srow"><div class="bd" style="background:${anon ? '#8A93B5' : tcolor(t)}">${anon ? '?' : esc(t)}</div><div class="nm">${anon ? (k + 1) + '위 ???' : tlabel(t)}</div><div class="track"><div class="fill" style="width:${H.total[t] / max * 100}%;background:${anon ? '#8A93B5' : tcolor(t)}"></div></div><div class="v">${H.total[t]}</div></div>`).join('');
   };
   setInterval(() => { if(H.phase === 'lobby') renderLobby(); }, 3000);
   setInterval(() => { if(H.phase === 'lobby') pub(); }, 5000);   // 중계 서버가 저장해 둔 상태를 잃어도 늦게 온 사람이 팀을 볼 수 있게
@@ -787,7 +789,7 @@ function host(){
   /* 보너스 */
   const BV = PU > 1 ? [100, 300, 500, 1000] : [3, 5, 10];
   $('#bonusBtn').addEventListener('click', () => {
-    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}${totOn() ? `<b>지금 ${H.total[t] || 0}점</b>` : ''}</span><div>${BV.map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div><div>${BV.map(v => `<button type="button" class="minus" data-bt="${t}" data-bv="${-v}">−${v}</button>`).join('')}</div></div>`).join('');
+    $('#bteams').innerHTML = H.teams.map(t => `<div class="bteam"><span style="color:${tcolor(t)}">${tlabel(t)}${totOn() && !totAnon() ? `<b>지금 ${H.total[t] || 0}점</b>` : ''}</span><div>${BV.map(v => `<button type="button" data-bt="${t}" data-bv="${v}">+${v}</button>`).join('')}</div><div>${BV.map(v => `<button type="button" class="minus" data-bt="${t}" data-bv="${-v}">−${v}</button>`).join('')}</div></div>`).join('');
     $('#bonusModal').hidden = false;
   });
   $('#bonusClose').addEventListener('click', () => $('#bonusModal').hidden = true);
