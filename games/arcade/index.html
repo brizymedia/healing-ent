@@ -780,7 +780,7 @@ function host(){
       confetti(); sfx.fan(); setTimeout(sfx.chime, 500);
     } else {
       const names = !revive && right.length <= 16 ? right.map(pid => `<span>${esc(H.players[pid].name)}<small>${esc(tlabel(H.players[pid].team))}</small></span>`).join('') : '';
-      $('#liveBox').innerHTML = `<h1>${kCar(w)} 1등은 <span style="color:${k.c}">${k.n}</span> 카트!</h1><div class="kres">${revive ? '아무도 못 맞혔어요 😱<small>모두 부활! 같은 사람들끼리 한 번 더 합니다</small>' : `맞힌 사람 <b>${right.length}명</b><small>다음 경주로 올라갑니다 · 탈락한 분은 1인당 +${lose}점</small>`}</div><div class="knames">${names}</div><div class="startrow"><button class="btn" id="kNext" type="button">다음 경주 ▶</button><button class="btn ghost" id="kQuit" type="button">여기서 끝내기</button></div>`;
+      $('#liveBox').innerHTML = `<h1>${kCar(w)} 1등은 <span style="color:${k.c}">${k.n}</span> 카트!</h1><div class="kres">${revive ? '아무도 못 맞혔어요 😱<small>모두 부활! 같은 사람들끼리 한 번 더 합니다</small>' : `맞힌 사람 <b>${right.length}명</b><small>다음 경주로 올라갑니다</small>`}</div>${revive ? '' : `<div class="kres" style="font-size:clamp(1.2rem,3.6vh,2.2rem)">탈락하신 분께는 1인당 <b>${lose}점</b>이 적립됩니다</div>`}<div class="knames">${names}</div><div class="startrow"><button class="btn" id="kNext" type="button">다음 경주 ▶</button><button class="btn ghost" id="kQuit" type="button">여기서 끝내기</button></div>`;
       $('#kNext').addEventListener('click', kartPick); sfx.fan();
     }
     $('#kQuit').addEventListener('click', kartQuit);
@@ -922,12 +922,12 @@ function player(room){
   }
 
   /* ── 우승 카트 맞히기 (개인전) ── */
-  let kOn = false, kKey = '', kRace = '', kPick = -1, kIn = false, kEnd = 0, kTm = null, kRound = -1, kEver = false;
+  let kOn = false, kKey = '', kRace = '', kPick = -1, kIn = false, kEnd = 0, kTm = null, kRound = -1, kEver = false, kMy = 0;
   function kart(m){
     if(playing) return;
     const A = $('#arena'), rk = m.round + '/' + m.krd, key = rk + '|' + m.kst, inIt = !m.alive || m.alive.includes(me.pid);
     kOn = true; A.hidden = false;
-    if(kRound !== m.round){ kRound = m.round; kEver = false; }
+    if(kRound !== m.round){ kRound = m.round; kEver = false; kMy = 0; }
     if(kRace !== rk){ kRace = rk; kPick = -1; kIn = false; }
     const page = (ic, h, sub) => { clearInterval(kTm); A.innerHTML = `<div class="pwrap"><div class="kic">${ic}</div><h1>${h}</h1>${sub || ''}</div>`; };
     const mine = () => kPick >= 0 ? `<p>내가 고른 카트: <b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b></p>` : '<p>이번 경주는 고르지 못했어요</p>';
@@ -935,7 +935,7 @@ function player(room){
       kEnd = Date.now() + (m.left || 0) * 1000;
       if(key === kKey) return;
       kKey = key; kIn = inIt;
-      if(!inIt){ page('😢', '탈락했어요', '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); return; }
+      if(!inIt){ page('😢', '탈락했어요', (kMy ? `<p><b style="color:var(--ye)">${kMy}점</b>이 적립되었습니다</p>` : '') + '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); return; }
       clearInterval(kTm);
       A.innerHTML = `<div class="ahead"><span>🏎️ ${m.krd}경주</span><span class="tm" id="ktm"></span></div><div class="pwrap"><h1>1등 할 카트를 골라요!</h1><div class="kpick" id="kpk">${KARTS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="false" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></button>`).join('')}</div><p id="kmsg">시간 안에는 바꿀 수 있어요</p></div>`;
       $('#kpk').addEventListener('pointerdown', e => {
@@ -962,16 +962,16 @@ function player(room){
       if(!kIn) page('👀', '응원해 주세요', was);
       else if(m.revive){ page('😅', '모두 부활!', was + '<p>아무도 못 맞혀서 한 번 더 해요</p>'); }
       else if(inIt){ page('🎉', '맞혔어요!', was + '<p>다음 경주로 올라갑니다</p>'); sfx.fan(); buzz([60, 60, 60]); }
-      else { page('😢', '아쉽게 탈락', was + (kEver && m.pt ? `<p>우리 팀에 <b style="color:var(--ye)">+${m.pt}점</b>을 보탰어요!</p>` : '') + '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); buzz(200); }
+      else { page('😢', '아쉽게 탈락', was + (kEver && m.pt ? (kMy = m.pt, `<p><b style="color:var(--ye)">${m.pt}점</b>이 적립됩니다</p><p>우리 팀 점수에 더해져요</p>`) : '') + '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); buzz(200); }
     }
     else if(m.kst === 'end'){
-      if(inIt && m.alive){ page('🎉', '끝까지 살아남았어요!', `<p>우리 팀에 <b style="color:var(--ye)">+${m.pt}점</b>을 보탰어요!</p>`); sfx.fan(); }
+      if(inIt && m.alive){ page('🎉', '끝까지 살아남았어요!', `<p><b style="color:var(--ye)">${m.pt}점</b>이 적립됩니다</p><p>우리 팀 점수에 더해져요</p>`); sfx.fan(); }
       else page('👏', '게임 끝!', '<p>큰 화면에서 결과를 봐 주세요</p>');
     }
     else if(m.kst === 'champ'){
       const c = m.champ || {};
-      if(c.pid === me.pid){ page('🏆', '최종 우승!', `<p>우리 팀에 <b style="color:var(--ye)">+${m.cpt}점</b>! 앞으로 나와 주세요</p>`); sfx.fan(); buzz([100, 60, 100, 60, 200]); }
-      else page('🏆', `최종 우승<br><span style="color:var(--ye)">${esc(c.name || '')}</span>`, (kIn && kEver && m.pt ? `<p>아쉽게 탈락! 우리 팀에 <b style="color:var(--ye)">+${m.pt}점</b></p>` : '') + '<p>축하의 박수를 보내 주세요!</p>');
+      if(c.pid === me.pid){ page('🏆', '최종 우승!', `<p><b style="color:var(--ye)">${m.cpt}점</b>이 적립됩니다</p><p>앞으로 나와 주세요!</p>`); sfx.fan(); buzz([100, 60, 100, 60, 200]); }
+      else page('🏆', `최종 우승<br><span style="color:var(--ye)">${esc(c.name || '')}</span>`, (kIn && kEver && m.pt ? `<p>아쉽게 탈락! <b style="color:var(--ye)">${m.pt}점</b>이 적립됩니다</p>` : '') + '<p>축하의 박수를 보내 주세요!</p>');
     }
   }
 
