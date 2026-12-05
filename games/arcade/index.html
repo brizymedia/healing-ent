@@ -417,14 +417,14 @@ const GAMES = {
   catch:  {e:'🔮', name:'구슬 받기', dur:30, pdur:7, desc:'떨어지는 구슬을 바구니로 받기! 금구슬 3점 · 폭탄은 −2점', unit:'점'},
   shout:  {e:'📣', name:'함성 데시벨', dur:12, pdur:4, desc:'휴대폰에 대고 크게 소리 질러! 크고 길수록 점수가 올라가요', unit:'점'},
   num:    {e:'🔢', name:'숫자 순서 누르기', dur:30, pdur:7, desc:'1부터 차례대로 빨리 누르기', unit:'개'},
-  kart:   {e:'🏎️', name:'우승 카트 맞히기', dur:0, solo:true, desc:'개인전! 3대 중 1등 할 카트 고르기 · 맞힌 사람만 다음 경주로 · 마지막 1명이 우승', unit:''},
-  race:   {e:'🏃', name:'왕복 달리기', dur:55, pdur:12, desc:'우리 동물이 깃발 찍고 돌아오기! 누를수록 빨라져요', unit:'번'}
+  race:   {e:'🏃', name:'왕복 달리기', dur:55, pdur:12, desc:'우리 동물이 깃발 찍고 돌아오기! 누를수록 빨라져요', unit:'번'},
+  kart:   {e:'🐾', name:'동물 레이스', dur:0, solo:true, desc:'개인전! 3마리 중 1등 할 동물 고르기 · 맞힌 사람만 다음 경주로 · 마지막 1명이 우승', unit:''}
 };
 const MIC = {audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}};
 const ROUND_PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 const ANIMALS = ['🐇','🐢','🦊','🐼','🐿️','🐧','🐨','🐯'];
-const KARTS = [{n:'1번 빨강', c:'#FF5A5A', h:0}, {n:'2번 노랑', c:'#FFC23A', h:50}, {n:'3번 파랑', c:'#4DA3FF', h:215}];
-const kCar = i => `<i class="kcar" style="filter:hue-rotate(${KARTS[i].h}deg)">🏎️</i>`;
+const KARTS = [{n:'1번 강아지', c:'#FF5A5A', e:'🐕'}, {n:'2번 고양이', c:'#FFC23A', e:'🐈'}, {n:'3번 토끼', c:'#4DA3FF', e:'🐇'}];
+const kCar = i => `<i class="kcar">${KARTS[i].e}</i>`;
 const RACE = {auto: 0.012, leg: 55};   // 저절로 가는 속도(1초당), 한쪽 길에 필요한 평균 누름 수
 /* 큰 화면과 모든 휴대폰이 같은 순서로 움직이도록 같은 씨앗으로 만드는 일정 */
 function rng(seed){ let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -708,7 +708,7 @@ function host(){
   }
   function toLobby(){ H.showTot = false; H.phase = 'lobby'; H.game = null; pub(); renderGames(); renderLobby(); show('hLobby'); }
 
-  /* 우승 카트 맞히기: 개인전. 1등 카트를 맞힌 사람만 다음 경주로, 마지막 1명이 우승 */
+  /* 동물 레이스: 개인전. 1등 동물을 맞힌 사람만 다음 경주로, 마지막 1명이 우승 */
   const K = {rd: 0, st: '', alive: null, picks: {}, tm: null, left: 0, win: -1};
   const kElig = pid => !!H.players[pid] && (!K.alive || K.alive.includes(pid));
   const kPub = extra => pub(Object.assign({kst: K.st, krd: K.rd, alive: K.alive}, extra || {}));
@@ -729,13 +729,13 @@ function host(){
     if(K.done || H.phase !== 'kart' || !K.alive || !K.lv){ K.st = ''; toLobby(); return; }
     const pt = kPt(K.lv), left = K.alive.slice(); left.forEach(pid => K.pts[pid] = pt);
     const gain = kartAward(); K.st = 'end'; kPub({pt});
-    $('#liveBox').innerHTML = `<h1>🏎️ 우승 카트 맞히기 끝!</h1><div class="kres">끝까지 살아남은 사람 <b>${left.length}명</b><small>1인당 +${pt}점</small></div><div class="knames">${left.length <= 16 ? left.map(pid => `<span>${esc(H.players[pid].name)}<small>${esc(tlabel(H.players[pid].team))}</small></span>`).join('') : ''}</div>${kChips(gain)}<div class="startrow"><button class="btn" id="kQuit" type="button">대기실로 ▶</button></div>`;
+    $('#liveBox').innerHTML = `<h1>🐾 동물 레이스 끝!</h1><div class="kres">끝까지 살아남은 사람 <b>${left.length}명</b><small>1인당 +${pt}점</small></div><div class="knames">${left.length <= 16 ? left.map(pid => `<span>${esc(H.players[pid].name)}<small>${esc(tlabel(H.players[pid].team))}</small></span>`).join('') : ''}</div>${kChips(gain)}<div class="startrow"><button class="btn" id="kQuit" type="button">대기실로 ▶</button></div>`;
     $('#kQuit').addEventListener('click', kartQuit); sfx.fan();
   }
   function kartPick(){
     clearInterval(K.tm); K.rd++; K.st = 'pick'; K.picks = {}; K.left = 15;
-    $('#hLiveTitle').textContent = `🏎️ 우승 카트 맞히기 · ${K.rd}경주`;
-    $('#liveBox').innerHTML = `<h1>🏎️ 1등 할 카트를 골라 주세요!</h1><div class="clock" id="clk">${K.left}</div><div class="kcards">${KARTS.map((k, i) => `<div class="kcard" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></div>`).join('')}</div><div class="mvp" id="kInfo"></div><div class="startrow"><button class="btn" id="kGo" type="button">바로 출발 ▶</button><button class="btn ghost" id="kQuit" type="button">대기실로</button></div>`;
+    $('#hLiveTitle').textContent = `🐾 동물 레이스 · ${K.rd}경주`;
+    $('#liveBox').innerHTML = `<h1>🐾 1등 할 동물을 골라 주세요!</h1><div class="clock" id="clk">${K.left}</div><div class="kcards">${KARTS.map((k, i) => `<div class="kcard" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></div>`).join('')}</div><div class="mvp" id="kInfo"></div><div class="startrow"><button class="btn" id="kGo" type="button">바로 출발 ▶</button><button class="btn ghost" id="kQuit" type="button">대기실로</button></div>`;
     $('#kGo').addEventListener('click', () => { if(K.st === 'pick') K.left = 0; });
     $('#kQuit').addEventListener('click', kartQuit);
     kPub({left: K.left}); sfx.chime();
@@ -752,7 +752,7 @@ function host(){
     K.st = 'race'; K.win = Math.floor(Math.random() * KARTS.length); kPub();
     const cnt = KARTS.map(() => 0); Object.values(K.picks).forEach(c => cnt[c]++);
     const T = KARTS.map((_, i) => i === K.win ? 11000 : 11000 * (1.05 + Math.random() * .09)), P = KARTS.map(() => ({a: .03 + Math.random() * .025, k: .8 + Math.random() * .7, f: Math.random()}));
-    $('#liveBox').innerHTML = `<h1>🏁 출발! 내 카트를 응원해 주세요</h1><div class="race">${KARTS.map((k, i) => `<div class="lane" id="kl${i}"><div class="bd" style="background:${k.c}">${i + 1}</div><div class="trk" style="border-color:${k.c}"><span class="flag">🏁</span><div class="an out" id="ka${i}" style="left:4%">${kCar(i)}</div></div><div class="rk" id="kr${i}">${cnt[i]}명</div></div>`).join('')}</div><div class="mvp">맞힌 사람만 다음 경주로 올라갑니다</div>`;
+    $('#liveBox').innerHTML = `<h1>🏁 출발! 내 동물을 응원해 주세요</h1><div class="race">${KARTS.map((k, i) => `<div class="lane" id="kl${i}"><div class="bd" style="background:${k.c}">${i + 1}</div><div class="trk" style="border-color:${k.c}"><span class="flag">🏁</span><div class="an out" id="ka${i}" style="left:4%">${kCar(i)}</div></div><div class="rk" id="kr${i}">${cnt[i]}명</div></div>`).join('')}</div><div class="mvp">맞힌 사람만 다음 경주로 올라갑니다</div>`;
     sfx.go();
     const t0 = Date.now(), done = KARTS.map(() => false); let n = 0;
     K.tm = setInterval(() => {
@@ -780,7 +780,7 @@ function host(){
       confetti(); sfx.fan(); setTimeout(sfx.chime, 500);
     } else {
       const names = !revive && right.length <= 16 ? right.map(pid => `<span>${esc(H.players[pid].name)}<small>${esc(tlabel(H.players[pid].team))}</small></span>`).join('') : '';
-      $('#liveBox').innerHTML = `<h1>${kCar(w)} 1등은 <span style="color:${k.c}">${k.n}</span> 카트!</h1><div class="kres">${revive ? '아무도 못 맞혔어요 😱<small>모두 부활! 같은 사람들끼리 한 번 더 합니다</small>' : `맞힌 사람 <b>${right.length}명</b><small>다음 경주로 올라갑니다</small>`}</div>${revive ? '' : `<div class="kres" style="font-size:clamp(1.2rem,3.6vh,2.2rem)">탈락하신 분께는 1인당 <b>${lose}점</b>이 적립됩니다</div>`}<div class="knames">${names}</div><div class="startrow"><button class="btn" id="kNext" type="button">다음 경주 ▶</button><button class="btn ghost" id="kQuit" type="button">여기서 끝내기</button></div>`;
+      $('#liveBox').innerHTML = `<h1>${kCar(w)} 1등은 <span style="color:${k.c}">${k.n}</span>!</h1><div class="kres">${revive ? '아무도 못 맞혔어요 😱<small>모두 부활! 같은 사람들끼리 한 번 더 합니다</small>' : `맞힌 사람 <b>${right.length}명</b><small>다음 경주로 올라갑니다</small>`}</div>${revive ? '' : `<div class="kres" style="font-size:clamp(1.2rem,3.6vh,2.2rem)">탈락하신 분께는 1인당 <b>${lose}점</b>이 적립됩니다</div>`}<div class="knames">${names}</div><div class="startrow"><button class="btn" id="kNext" type="button">다음 경주 ▶</button><button class="btn ghost" id="kQuit" type="button">여기서 끝내기</button></div>`;
       $('#kNext').addEventListener('click', kartPick); sfx.fan();
     }
     $('#kQuit').addEventListener('click', kartQuit);
@@ -921,7 +921,7 @@ function player(room){
     else if(m.phase === 'final') waitScreen('최종 순위 발표!', '큰 화면을 봐 주세요 🥁', '🏆');
   }
 
-  /* ── 우승 카트 맞히기 (개인전) ── */
+  /* ── 동물 레이스 (개인전) ── */
   let kOn = false, kKey = '', kRace = '', kPick = -1, kIn = false, kEnd = 0, kTm = null, kRound = -1, kEver = false, kMy = 0;
   function kart(m){
     if(playing) return;
@@ -930,18 +930,18 @@ function player(room){
     if(kRound !== m.round){ kRound = m.round; kEver = false; kMy = 0; }
     if(kRace !== rk){ kRace = rk; kPick = -1; kIn = false; }
     const page = (ic, h, sub) => { clearInterval(kTm); A.innerHTML = `<div class="pwrap"><div class="kic">${ic}</div><h1>${h}</h1>${sub || ''}</div>`; };
-    const mine = () => kPick >= 0 ? `<p>내가 고른 카트: <b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b></p>` : '<p>이번 경주는 고르지 못했어요</p>';
+    const mine = () => kPick >= 0 ? `<p>내가 고른 동물: <b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b></p>` : '<p>이번 경주는 고르지 못했어요</p>';
     if(m.kst === 'pick'){
       kEnd = Date.now() + (m.left || 0) * 1000;
       if(key === kKey) return;
       kKey = key; kIn = inIt;
       if(!inIt){ page('😢', '탈락했어요', (kMy ? `<p><b style="color:var(--ye)">${kMy}점</b>이 적립되었습니다</p>` : '') + '<p>큰 화면에서 남은 경주를 응원해 주세요!</p>'); return; }
       clearInterval(kTm);
-      A.innerHTML = `<div class="ahead"><span>🏎️ ${m.krd}경주</span><span class="tm" id="ktm"></span></div><div class="pwrap"><h1>1등 할 카트를 골라요!</h1><div class="kpick" id="kpk">${KARTS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="false" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></button>`).join('')}</div><p id="kmsg">시간 안에는 바꿀 수 있어요</p></div>`;
+      A.innerHTML = `<div class="ahead"><span>🐾 ${m.krd}경주</span><span class="tm" id="ktm"></span></div><div class="pwrap"><h1>1등 할 동물을 골라요!</h1><div class="kpick" id="kpk">${KARTS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="false" style="border-color:${k.c}">${kCar(i)}<b style="color:${k.c}">${k.n}</b></button>`).join('')}</div><p id="kmsg">시간 안에는 바꿀 수 있어요</p></div>`;
       $('#kpk').addEventListener('pointerdown', e => {
         const b = e.target.closest('[data-k]'); if(!b || b.disabled) return; e.preventDefault();
         kPick = +b.dataset.k; kEver = true; $('#kpk').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-        $('#kmsg').innerHTML = `<b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b> 카트를 골랐어요!`;
+        $('#kmsg').innerHTML = `<b style="color:${KARTS[kPick].c}">${KARTS[kPick].n}</b>를 골랐어요!`;
         if(client) client.publish(base + 'p', JSON.stringify({t: 'kp', pid: me.pid, r: m.round, k: m.krd, c: kPick}), {qos: 1});
         buzz(30); tone(700, .08, 'sine', .1);
       });
@@ -958,7 +958,7 @@ function player(room){
     }
     else if(m.kst === 'race'){ kIn ? page('🏁', '출발!', mine() + '<p>큰 화면을 봐 주세요</p>') : page('👀', '경주 중!', '<p>큰 화면에서 응원해 주세요</p>'); }
     else if(m.kst === 'res'){
-      const w = KARTS[m.win] || KARTS[0], was = `<p>1등은 <b style="color:${w.c}">${w.n}</b> 카트였어요</p>`;
+      const w = KARTS[m.win] || KARTS[0], was = `<p>1등은 <b style="color:${w.c}">${w.n}</b>였어요</p>`;
       if(!kIn) page('👀', '응원해 주세요', was);
       else if(m.revive){ page('😅', '모두 부활!', was + '<p>아무도 못 맞혀서 한 번 더 해요</p>'); }
       else if(inIt){ page('🎉', '맞혔어요!', was + '<p>다음 경주로 올라갑니다</p>'); sfx.fan(); buzz([60, 60, 60]); }
