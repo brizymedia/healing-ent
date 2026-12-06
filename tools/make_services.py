@@ -28,6 +28,25 @@ STORY = {s['slug']: s for s in M.STORIES}
 TODAY = datetime.date.today().isoformat()
 
 
+
+# 네이버 블로그(vnddns56) 학교·유아 글 — 주제가 맞는 글만, 과장 제목 글은 걸지 않음 (2026-12-06 대표님 OK)
+NAVER_MORE = {
+    'school-sports-day': [
+        ('초등학교 운동회 진행, 호출부터 복귀·다음 안내까지 준비사항 4가지', 'https://blog.naver.com/vnddns56/224455767456'),
+        ('학교 운동회 구성, 게임 참여·대동놀이 범위·순서 전환 3가지 기준', 'https://blog.naver.com/vnddns56/224442331218'),
+        ('겨울 실내 운동회, 체육관에서 학생들이 다치지 않게 돌린 순서', 'https://blog.naver.com/vnddns56/224499080693'),
+    ],
+}
+
+
+def naver_more(slug):
+    items = NAVER_MORE.get(slug)
+    if not items:
+        return ''
+    li = ''.join('<li><a href="' + u + '" target="_blank" rel="noopener">' + E(t) + '</a></li>' for t, u in items)
+    return ('<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Naver blog</p><h2>블로그에서 <em>더 보기</em></h2></div>'
+            '<a class="more" href="https://blog.naver.com/vnddns56" target="_blank" rel="noopener">네이버 블로그' + M.ARROW + '</a></div><ul class="svc-blog">' + li + '</ul></div></section>')
+
 def rd(p):
     return open(os.path.join(SITE, p), encoding='utf-8', newline='').read().replace('\r\n', '\n')
 
@@ -37,7 +56,7 @@ def wr(p, s):
 
 
 GLANCE = [
-    ('진행', '대표 MC 이현호 직접 진행 — 2006년부터 20년 · 3,000회 이상'),
+    ('진행', '대표 MC 이현호가 상담부터 함께, 규모에 맞춰 진행 MC 배정 — 2006년부터 20년 · 3,000회 이상'),
     ('본사 · 지역', '서울 노원구 덕릉로 595 · 서울 · 경기 어디든 출장'),
     ('장비', '음향 · 무대 · 조명 · DJ, 에어바운스 · 게임도구 · 만국기 · 천막 직접 보유'),
     ('서류', '나라장터 등록 업체 · 견적서 · 계약서 · 거래명세서 발급'),
@@ -127,7 +146,7 @@ SERVICES = [
     dict(
         slug='school-sports-day', short='학교 운동회 · 체육대회 대행', aud='youth',
         title='학교 운동회 대행 · 체육대회 업체 — 초 · 중 · 고 운동회 기획 · MC · 에어바운스 | 힐링엔터테인먼트',
-        desc='초 · 중 · 고 운동회와 체육대회를 학년별 종목 구성부터 MC 진행, 에어바운스 · 음향 · 게임도구, 비 올 때의 B안까지 함께 준비합니다. 청소년복지 전공 대표 MC 이현호 직접 진행, 나라장터 등록 업체.',
+        desc='초 · 중 · 고 운동회와 체육대회를 학년별 종목 구성부터 MC 진행, 에어바운스 · 음향 · 게임도구, 비 올 때의 B안까지 함께 준비합니다. 청소년복지 전공 대표 MC 이현호가 상담부터 함께합니다. 나라장터 등록 업체.',
         eyebrow='School Sports Day', h1='학교 운동회 · 체육대회 대행,<br>선생님은 편하게, 학생은 신나게.',
         answer='학교 운동회 · 체육대회 대행 업체를 찾는다면, 힐링엔터테인먼트는 청소년복지 전공 대표 MC 이현호가 상담부터 함께하고 에어바운스 · 음향 · 게임도구를 직접 보유한 서울 노원 본사의 행사 전문 기업입니다. 학년별 종목과 대기 · 출발 · 교대 위치, 비 올 때의 B안까지 함께 짜고, 나라장터 등록 업체로 견적서 · 계약서 · 거래명세서를 바로 발급합니다.',
         img='elementary-sportsday',
@@ -168,12 +187,12 @@ SERVICES = [
         title='행사 사회자(MC) · 레크리에이션 강사 섭외 — 기념식 · 시상식 · 워크숍 · 체육대회 | 힐링엔터테인먼트',
         desc='기념식 · 창립기념식 · 시상식 사회부터 체육대회 · 워크숍 · 수련회 레크리에이션까지. 2006년부터 20년 · 3,000회 이상 진행한 대표 MC 이현호가 상담부터 함께하고, 행사 규모에 맞춰 진행 MC를 정합니다. 레크리에이션 지도자 1급 · 리더십강사 1급 · 한국 팀빌딩 MC협회 정회원.',
         eyebrow='Event MC · Recreation', h1='행사 사회자 · 레크리에이션 강사,<br>20년 · 3,000회의 진행.',
-        answer='행사 사회자(MC)나 레크리에이션 강사를 찾는다면, 힐링엔터테인먼트 대표 MC 이현호는 2006년부터 20년 동안 3,000회 이상 행사를 직접 진행한 전문 MC입니다. 기념식 · 시상식처럼 격식이 필요한 사회와 체육대회 · 워크숍 · 수련회처럼 참가자를 움직이는 레크리에이션을 모두 맡고, 억지 웃음이나 참가자 비하 없이 자연스럽게 참여를 끌어냅니다.',
+        answer='행사 사회자(MC)나 레크리에이션 강사를 찾는다면, 힐링엔터테인먼트 대표 MC 이현호는 2006년부터 20년 동안 3,000회 이상 행사를 진행한 전문 MC로, 상담부터 함께합니다. 기념식 · 시상식처럼 격식이 필요한 사회와 체육대회 · 워크숍 · 수련회처럼 참가자를 움직이는 레크리에이션을 모두 맡고, 억지 웃음이나 참가자 비하 없이 자연스럽게 참여를 끌어냅니다.',
         img='gangnam-jc-anniversary-stage-sightlines',
         fit=['창립기념식 · 기념식 · 출범식 사회', '시상식 · 컨벤션 · 리더십 세미나', '학예회 · 졸업식 · 학교 축제 사회', '워크숍 · 수련회 · 수학여행 레크리에이션'],
         includes=[
             ('격식 있는 사회', '개회 · 내빈 소개 · 시상 · 폐회를 진행표대로 정확하게 진행합니다.'),
-            ('레크리에이션 진행', '참가자 나이 · 인원 · 장소에 맞춘 참여 프로그램을 직접 진행합니다.'),
+            ('레크리에이션 진행', '참가자 나이 · 인원 · 장소에 맞춘 참여 프로그램으로 진행합니다.'),
             ('진행표(큐시트) 작성', '순서 · 시간 · 담당자, 호명할 이름과 순서를 행사 전에 맞춥니다.'),
             ('음향 운영', '마이크 · 스피커를 누가 준비할지 정하고, 필요하면 장비를 가져갑니다.'),
             ('식순 + 레크 한 사람', '1부 사회와 2부 레크리에이션을 같은 진행자가 이어 맡습니다.'),
@@ -384,9 +403,10 @@ def build(p):
             '<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">What we do</p><h2>무엇을 <em>맡나요</em></h2></div><p>기획 · MC · 프로그램 · 음향 · 현장 운영을 한 팀이 맡습니다.</p></div><div class="more-svc">' + inc + '</div></div></section>'
             '<section class="sec tint"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Process</p><h2>진행 <em>순서</em></h2></div><p>문의부터 당일까지 이렇게 준비합니다.</p></div>' + flow + '</div></section>'
             '<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Checklist</p><h2>업체를 고를 때 <em>물어볼 것</em></h2></div><p>어느 업체에 맡기시든 아래 다섯 가지를 물어보면 차이가 보입니다.</p></div>' + choose + '</div></section>'
-            '<section class="sec tint"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Track record</p><h2>대표 <em>실적</em></h2></div><p>대표 MC 이현호가 2006년부터 20년 · 3,000회 이상 직접 진행해 온 기록 가운데 일부입니다.</p></div>' + proof +
+            '<section class="sec tint"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Track record</p><h2>대표 <em>실적</em></h2></div><p>대표 MC 이현호가 2006년부터 20년 · 3,000회 이상 이어 온 행사 기록 가운데 일부입니다.</p></div>' + proof +
             '<h3 style="margin-top:28px">자주 하는 프로그램</h3>' + prog + '</div></section>'
             + ('<section class="sec sky"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Event stories</p><h2>실제 <em>현장 이야기</em></h2></div><a class="more" href="stories/index.html">전체 보기' + M.ARROW + '</a></div><div class="scards">' + cards + '</div></div></section>' if cards else '')
+            + naver_more(p['slug'])
             + ('<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Guides</p><h2>함께 보면 좋은 <em>준비 글</em></h2></div><a class="more" href="blog/">블로그 전체' + M.ARROW + '</a></div>' + blog + '</div></section>' if blog else '') +
             '<section class="sec" id="faq"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">FAQ</p><h2>자주 묻는 <em>질문</em></h2></div><p>더 많은 질문은 <a href="faq.html">자주 묻는 질문</a>에 있습니다.</p></div><div class="faq rv" style="max-width:none">' + faq + '</div>'
             '<p class="snote">대상별 안내: <a href="' + p['aud'] + '.html">' + AUD_NAME[p['aud']] + '</a> · 다른 서비스: ' + others + ' · <a href="areas/index.html">운영 지역</a></p></div></section>'

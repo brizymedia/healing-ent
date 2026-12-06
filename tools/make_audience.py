@@ -22,6 +22,25 @@ SITE, BASE, E = M.SITE, M.BASE, M.E
 BIZ = BASE + '#business'
 
 
+# 네이버 블로그(vnddns56) 청소년 글 — 주제가 맞는 글만, 과장 제목 글은 걸지 않음 (2026-12-06 대표님 OK)
+NAVER_MORE = {
+    'youth': [
+        ('중학교 장기자랑 레크리에이션, 숙소 강당을 조명 하나로 무대로 바꾼 밤', 'https://blog.naver.com/vnddns56/224476620219'),
+        ('고등학교 레크리에이션, 무대 참여와 객석 호응 연결하기', 'https://blog.naver.com/vnddns56/224433286737'),
+        ('수능 이후 고3 프로그램, 학년말 학사운영·학생 안전 특별기간 정리', 'https://blog.naver.com/vnddns56/224463107521'),
+    ],
+}
+
+
+def naver_more(slug):
+    items = NAVER_MORE.get(slug)
+    if not items:
+        return ''
+    li = ''.join('<li><a href="' + u + '" target="_blank" rel="noopener">' + E(t) + '</a></li>' for t, u in items)
+    return ('<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Naver blog</p><h2>블로그에서 <em>더 보기</em></h2></div>'
+            '<a class="more" href="https://blog.naver.com/vnddns56" target="_blank" rel="noopener">네이버 블로그' + M.ARROW + '</a></div><ul class="svc-blog">' + li + '</ul></div></section>')
+
+
 def rd(p):
     return open(os.path.join(SITE, p), encoding='utf-8', newline='').read().replace('\r\n', '\n')
 
@@ -200,9 +219,10 @@ def build(p):
     others = ' · '.join('<a href="' + s + '.html">' + n + ' 행사</a>' for s, n in NAV if s != p['slug'])
     main = (hd +
             '<section class="sec" style="padding-top:40px"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">What we do</p><h2>이런 행사를 <em>맡습니다</em>.</h2></div><p>필요한 것만 맡기셔도, 처음부터 끝까지 맡기셔도 됩니다.</p></div><div class="more-svc">' + svc + '</div></div></section>'
-            '<section class="sec tint"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Why Healing</p><h2>' + p['why_title'] + '</h2></div><p>대표 MC 이현호가 2006년부터 20년 · 3,000회 이상 직접 진행해 온 기록입니다.</p></div><div class="more-svc">' + why + '</div></div></section>'
+            '<section class="sec tint"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Why Healing</p><h2>' + p['why_title'] + '</h2></div><p>대표 MC 이현호가 2006년부터 20년 · 3,000회 이상 이어 온 행사 기록입니다.</p></div><div class="more-svc">' + why + '</div></div></section>'
             '<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Programs</p><h2>자주 하는 <em>프로그램</em></h2></div><p>참가자 나이 · 인원 · 장소에 맞춰 골라 순서를 짭니다.</p></div>' + prog + '</div></section>'
             + ('<section class="sec sky"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Event stories</p><h2>실제 <em>현장 이야기</em></h2></div><a class="more" href="stories/index.html">전체 보기' + M.ARROW + '</a></div><div class="scards">' + cards + '</div></div></section>' if cards else '') +
+            naver_more(p['slug']) +
             '<section class="sec" id="faq"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">FAQ</p><h2>담당자가 <em>자주 묻는 질문</em></h2></div><p>더 많은 질문은 <a href="faq.html">자주 묻는 질문</a>에 있습니다.</p></div><div class="faq rv" style="max-width:none">' + faq + '</div>'
             '<p class="snote">다른 대상: ' + others + ' · <a href="areas/index.html">운영 지역</a> · <a href="portfolio.html">현장 갤러리</a></p></div></section>'
             + M.cta())
