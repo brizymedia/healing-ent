@@ -51,6 +51,7 @@ footer{position:relative;z-index:1;display:flex;align-items:stretch;gap:.8vw;pad
 .lt{display:flex;gap:1.4vh;justify-content:center;flex-wrap:wrap}
 .lt span{width:min(17vh,13vw);height:min(20vh,15vw);border-radius:2vh;background:var(--card);border:3px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:min(13vh,10vw);font-weight:900}
 .lt span.cl{color:transparent;background:repeating-linear-gradient(45deg,#2a2412,#2a2412 1vh,#1c180c 1vh,#1c180c 2vh)}
+.lt span.on{color:var(--gold);background:#3a2f12;border-color:var(--gold)}
 .lt span.sp{border:0;background:none;width:4vh}
 .odd{display:grid;gap:.4vh;font-size:min(7.6vh,5.4vw);font-weight:700;line-height:1.15}
 .odd span{padding:0 .5vw;border-radius:1vh}
@@ -123,22 +124,22 @@ const EV = EVS[evk] || {title: '힐링엔터테인먼트 화면 퀴즈판'};
 const KEY = 'he-stage-' + (evk || 'base');
 
 const DEF = {
-  cho: `다낭 | 우리가 와 있는 도시
-호이안 | 등불이 예쁜 옛 도시
-바나힐 | 케이블카 타고 올라가는 곳
-쌀국수 | 베트남 대표 음식
-미케비치 | 다낭의 바다
-골든브릿지 | 커다란 손이 받치고 있는 다리
-바구니배 | 빙글빙글 도는 둥근 배
-코코넛커피 | 다낭에서 꼭 마시는 것
-케이블카 | 바나힐 올라갈 때 타는 것
-한강유람선 | 다낭의 밤에 타는 배
-드래곤브릿지 | 용 모양 다리
-모닝글로리 | 밥상에 나오는 초록 나물
-전신마사지 | 여행의 피로를 풀어 주는 것
-워터파크 | 리조트 안에서 신나게
-해외여행 | 지금 우리가 하는 것
-단합대회 | 다 같이 한마음으로`,
+  cho: `강남스타일 | 연습 문제
+드림재무짱
+다낭호이안
+해외워크샵
+골든브릿지
+코코넛커피
+한강유람선
+전신마사지
+망고도시락
+가동하세요
+서명하세요
+김치볶음밥
+아이스크림
+까르보나라
+광개토대왕
+사랑합니다`,
   open: `해산물 | 음식
 망고도시락 | 간식
 씨클로 | 탈것
@@ -192,7 +193,7 @@ const DEF = {
 };
 const GAMES = {
   pic:  {e:'🖼️', name:'가려진 그림 맞히기', desc:'칸이 하나씩 열려요 · 빨리 맞힐수록 큰 점수'},
-  cho:  {e:'🔤', name:'초성 퀴즈', desc:'첫소리만 보고 낱말 맞히기'},
+  cho:  {e:'🔤', name:'5글자 초성 퀴즈', desc:'첫소리 다섯 개만 보고 낱말 맞히기'},
   open: {e:'🎴', name:'글자 하나씩 열기', desc:'가려진 낱말이 한 글자씩 · 빨리 맞힐수록 큰 점수'},
   mix:  {e:'🔀', name:'섞인 글자 바로잡기', desc:'뒤죽박죽 글자를 제대로'},
   odd:  {e:'🔍', name:'다른 글자 찾기', desc:'하나만 다른 글자 · 몇 줄 몇 칸?'},
@@ -302,7 +303,7 @@ function quiz(kind){
     else setP(u); }
   function draw(){ const q = list[i]; let h = '';
     head(`${G.e} ${G.name} <small style="font-size:2.4vh;color:var(--dim)">${i + 1} / ${list.length}</small>`);
-    if(kind === 'cho'){ h = `<div class="hint">힌트 · <b>${esc(q.b)}</b></div><div class="big gold">${esc(cho(q.a))}</div><div class="ans gold">${st.done ? esc(q.a) : ''}</div>`; }
+    if(kind === 'cho'){ h = `<div class="hint">${q.b ? `<b>${esc(q.b)}</b>` : '&nbsp;'}</div><div class="lt">${[...q.a].map(c => c === ' ' ? '<span class="sp"></span>' : `<span class="${st.done ? 'on' : ''}">${esc(st.done ? c : cho(c))}</span>`).join('')}</div>`; }
     if(kind === 'open'){ const openSet = new Set(st.done ? lets(q.a) : st.ord.slice(0, st.k));
       h = `<div class="hint">힌트 · <b>${esc(q.b)}</b> · ${lets(q.a).length}글자</div><div class="lt">${[...q.a].map((c, j) => c === ' ' ? '<span class="sp"></span>' : `<span class="${openSet.has(j) ? '' : 'cl'}">${openSet.has(j) ? esc(c) : '?'}</span>`).join('')}</div>`; }
     if(kind === 'mix'){ h = `<div class="hint">힌트 · <b>${esc(q.b)}</b></div><div class="lt">${st.sh.map(c => `<span>${esc(c)}</span>`).join('')}</div><div class="ans gold">${st.done ? esc(q.a) : ''}</div>`; }
@@ -390,7 +391,7 @@ async function picsSave(files){ PICS = files.map(f => ({n: f.name.replace(/\.[^.
   try{ const d = await idb(); await new Promise((res, rej) => { const tx = d.transaction('pics', 'readwrite'), os = tx.objectStore('pics'); os.clear(); files.forEach(f => os.add({n: f.name.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]*/, ''), b: f})); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; }catch(e){ return false; } }
 function edit(){
   stop(); head('✏️ 문제·사진 바꾸기');
-  const lab = {cho:'초성 퀴즈 (정답 | 힌트)', open:'글자 하나씩 열기 (정답 | 힌트)', mix:'섞인 글자 (정답 | 힌트)', odd:'다른 글자 찾기 (많은 글자 | 하나뿐인 글자)', pic:'가려진 그림 (그림 | 정답) · 사진을 넣으면 사진이 먼저'};
+  const lab = {cho:'5글자 초성 퀴즈 (다섯 글자 정답 | 힌트는 없어도 됨)', open:'글자 하나씩 열기 (정답 | 힌트)', mix:'섞인 글자 (정답 | 힌트)', odd:'다른 글자 찾기 (많은 글자 | 하나뿐인 글자)', pic:'가려진 그림 (그림 | 정답) · 사진을 넣으면 사진이 먼저'};
   $('#main').innerHTML = `<div class="form"><p>한 줄에 문제 하나씩, 가운데에 | 를 넣어 주세요. 위에서부터 차례로 나옵니다.</p>
     <h3>🖼️ 가려진 그림에 쓸 사진</h3><p>사진을 여러 장 한 번에 고르세요. <b>파일 이름이 정답</b>이 됩니다 (예: 골든브릿지.jpg). 지금 ${PICS.length ? PICS.length + '장 들어 있음: ' + esc(PICS.map(p => p.n).join(', ')) : '사진 없음 → 그림 글자로 진행'}</p>
     <div class="btns" style="justify-content:flex-start;margin:1vh 0"><input type="file" id="fPic" accept="image/*" multiple style="width:auto"><button class="btn g" id="fPicX" type="button">사진 빼기</button></div>
