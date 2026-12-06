@@ -456,11 +456,11 @@
       e.preventDefault();
       if (form.elements.website && form.elements.website.value) return; // 스팸 봇 함정
       var v = function (k) { var el = form.elements[k]; if (!el) return ''; if (el.length && !el.tagName) { var c = Array.prototype.filter.call(el, function (x) { return x.checked; })[0]; return c ? c.value : ''; } return (el.value || '').trim(); };
-      var d = { name: v('name'), tel: v('tel'), email: v('email'), type: v('type'), date: v('date'), region: v('region'), people: v('people'), msg: v('msg') };
+      var d = { name: v('name'), tel: v('tel'), email: v('email'), type: v('type'), date: v('date'), region: v('region'), people: v('people'), msg: v('msg'), ref: v('ref') };
       if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { alert('이메일 주소를 다시 확인해 주세요.'); form.elements.email.focus(); return; }
       if (!d.name || !d.tel) { alert('성함과 연락처는 꼭 적어 주세요.'); (d.name ? form.elements.tel : form.elements.name).focus(); return; }
       var ag = $('input[name=agree]', form); if (ag && !ag.checked) { alert('개인정보 수집 · 이용에 동의해 주세요.'); ag.focus(); return; }
-      var text = '[' + COMPANY + ' 견적문의]\n성함: ' + d.name + '\n연락처: ' + d.tel + '\n이메일: ' + (d.email || '-') + '\n행사 종류: ' + (d.type || '-') + '\n날짜: ' + (d.date || '-') + '\n지역: ' + (d.region || '-') + '\n인원: ' + (d.people || '-') + (d.msg ? '\n요청: ' + d.msg : '');
+      var text = '[' + COMPANY + ' 견적문의]\n성함: ' + d.name + '\n연락처: ' + d.tel + '\n이메일: ' + (d.email || '-') + '\n행사 종류: ' + (d.type || '-') + '\n날짜: ' + (d.date || '-') + '\n지역: ' + (d.region || '-') + '\n인원: ' + (d.people || '-') + (d.ref ? '\n알게 된 곳: ' + d.ref : '') + (d.msg ? '\n요청: ' + d.msg : '');
       /* 대표님용 「견적 짜기」 바로가기 — 손님이 적은 내용이 견적 화면(관리자)에 미리 채워진다. 순서: 기관·이름·전화·이메일·행사명·날짜·장소·인원·메모 */
       if (FORM_ENDPOINT) {
         try {
