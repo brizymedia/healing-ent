@@ -373,6 +373,14 @@ def sitemap(extra):
     path = os.path.join(SITE, 'sitemap.xml')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
     blog = ''.join(m + '\n' for m in re.findall(r'  <url><loc>[^<]*/blog/[^<]*</loc>.*?</url>', old))
+    # 다른 생성기(make_services.py 서비스 쪽 등)가 넣은 항목도 지우지 않고 남긴다
+    keep = set(urls)
+    for m in re.finditer(r'  <url><loc>([^<]*)</loc>.*?</url>', old):
+        u = m.group(1)
+        if u in keep or '/blog/' in u or '/stories/' in u or '/areas/' in u:
+            continue
+        keep.add(u)
+        blog = m.group(0) + '\n' + blog
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>' + u + '</loc><lastmod>' + today + '</lastmod></url>\n' for u in urls) + blog + '</urlset>\n'
     open(os.path.join(SITE, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(xml)
 
