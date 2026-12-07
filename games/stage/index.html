@@ -38,9 +38,9 @@ footer{position:relative;z-index:1;display:flex;align-items:stretch;gap:.8vw;pad
 .pbox button{background:#ffffff14;border-radius:.8vh;width:3.6vh;height:3.6vh;font-size:2.2vh}
 .pbox .txt{width:auto;padding:0 1vh;font-size:1.7vh}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vh;width:min(92vw,150vh)}
-.tile{background:var(--card);border:2px solid var(--line);border-radius:2vh;padding:2.4vh 1vh;text-align:center}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:2vh;padding:1.6vh 1vh;text-align:center}
 .tile:hover{border-color:var(--gold);transform:translateY(-.4vh)}
-.tile i{font-style:normal;font-size:7vh;display:block}
+.tile i{font-style:normal;font-size:6vh;display:block}
 .tile b{font-size:3vh;display:block;margin:.6vh 0}
 .tile small{font-size:1.8vh;color:var(--dim)}
 .tile.fin{background:linear-gradient(180deg,#3a2f12,#17171C);border-color:var(--gold2)}
@@ -96,6 +96,21 @@ footer{position:relative;z-index:1;display:flex;align-items:stretch;gap:.8vw;pad
 .form textarea{height:20vh;line-height:1.5}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw}
+.mbw{position:relative;width:96vw;height:100%;display:flex;gap:1.4vw;min-height:0}
+.mbw canvas{flex:1;min-width:0;height:100%;border-radius:2vh;border:3px solid var(--gold2);background:#0f0f14}
+.mbs{width:24vw;text-align:left;overflow:hidden}
+.mbs h4{font-size:2.6vh;color:var(--gold);margin:.6vh 0}
+.mbs ol{list-style:none;display:flex;flex-direction:column;gap:.6vh;margin-bottom:1.6vh}
+.mbs li{display:flex;align-items:center;gap:1vh;font-size:3.4vh;font-weight:900;background:var(--card);border-radius:1.2vh;padding:.6vh 1.2vh;white-space:nowrap;overflow:hidden}
+.mbs li i{width:2.6vh;height:2.6vh;border-radius:50%;flex:none}
+.mbs li small{font-size:1.9vh;color:var(--dim);font-weight:400}
+.mbs ol.won li{background:#3a2f12;border:2px solid var(--gold)}
+.mbo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;z-index:5}
+.mbcard{background:#17171C;border:4px solid var(--gold);border-radius:3vh;padding:3vh 5vw;text-align:center;max-height:96%;overflow:auto}
+.mbwin{display:flex;align-items:baseline;justify-content:center;gap:2vw;margin:1vh 0}
+.mbwin b{font-size:min(14vh,10vw);line-height:1.1}
+.mbwin small{font-size:4vh;color:var(--dim)}
+.mbwin u{text-decoration:none;font-size:5vh;color:var(--dim)}
 .conf{position:fixed;top:-6vh;font-size:4vh;pointer-events:none;z-index:9;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
 </style>
@@ -115,6 +130,7 @@ footer{position:relative;z-index:1;display:flex;align-items:stretch;gap:.8vw;pad
 <footer id="bar"></footer>
 <script>
 const PRESET = '';
+const PRESET_NAMES = '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -198,7 +214,8 @@ const GAMES = {
   mix:  {e:'🔀', name:'섞인 글자 바로잡기', desc:'뒤죽박죽 글자를 제대로'},
   odd:  {e:'🔍', name:'다른 글자 찾기', desc:'하나만 다른 글자 · 몇 줄 몇 칸?'},
   race: {e:'🐾', name:'동물 레이스', desc:'1등 할 동물 고르기 · 맞힌 사람만 살아남기'},
-  ten:  {e:'⏱️', name:'10초 맞히기', desc:'대표가 나와서 딱 10초에 멈추기'}
+  ten:  {e:'⏱️', name:'10초 맞히기', desc:'대표가 나와서 딱 10초에 멈추기'},
+  marble: {e:'🔮', name:'구슬 룰렛', desc:'이름 구슬 중 먼저 빠져나온 사람 당첨'}
 };
 const ANIM = [{n:'1번 강아지', e:'🐶', c:'#FF5A5A'}, {n:'2번 고양이', e:'🐱', c:'#FFC23A'}, {n:'3번 토끼', e:'🐰', c:'#4DA3FF'}];
 
@@ -276,7 +293,7 @@ function lobby(){
     <div class="btns"><button class="btn g" data-g="edit" type="button">✏️ 문제·사진 바꾸기</button><button class="btn g" data-g="setup" type="button">⚙️ 팀·점수 설정</button></div>
     <div class="tip">맞힌 팀은 아래 팀 칸을 누르거나 숫자 키 <kbd>1</kbd>~<kbd>${S.teams.length}</kbd> · 빼기는 <kbd>Shift</kbd>+숫자 · 큰 화면 <kbd>F</kbd> · 처음으로 <kbd>Esc</kbd></div>`;
   $('#main').onclick = e => { const b = e.target.closest('[data-g]'); if(!b) return; const g = b.dataset.g; $('#main').onclick = null;
-    g === 'final' ? final() : g === 'edit' ? edit() : g === 'setup' ? setup() : g === 'race' ? race() : g === 'ten' ? ten() : quiz(g); };
+    g === 'final' ? final() : g === 'edit' ? edit() : g === 'setup' ? setup() : g === 'race' ? race() : g === 'ten' ? ten() : g === 'marble' ? marble() : quiz(g); };
 }
 
 /* 낱말·그림 퀴즈 다섯 가지 */
@@ -371,6 +388,121 @@ function ten(){
   $('#main').onclick = e => { const r = e.target.closest('[data-r]'); if(r){ recs.push({t: +r.dataset.r, v: val}); val = null; draw(); return; } if(e.target.closest('[data-a]')) tog(); };
   cur = { key(e){ if(e.key === ' ') tog(); }, end(){ run = false; cancelAnimationFrame(raf); $('#main').onclick = null; } };
   draw();
+}
+
+/* 구슬 룰렛 */
+function marble(){
+  stop(); S.done.marble = 1;
+  S.mb = S.mb || {names: '', cnt: 1, ex: true, won: []};
+  if(!S.mb.names && PRESET_NAMES) S.mb.names = PRESET_NAMES;
+  save();
+  const parse = t => t.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const a = l.split(/\t|\s*[|,]\s*|\s{2,}/).map(x => x.trim()).filter(Boolean); return a.length > 1 ? {g: a[0], n: a.slice(1).join(' ')} : {g: '', n: a[0]}; });
+  const keyOf = p => p.g + '|' + p.n;
+  const pool = () => { const won = new Set(S.mb.won.map(keyOf)); return parse(S.mb.names).filter(p => !S.mb.ex || !won.has(keyOf(p))); };
+  let raf = 0, alive = true;
+  function setupView(){
+    cancelAnimationFrame(raf); head('🔮 구슬 룰렛');
+    const all = parse(S.mb.names), left = pool();
+    $('#main').innerHTML = `<div class="form">
+      <h3>참가자 이름 (한 줄에 한 명 · 「지점 이름」처럼 앞에 소속을 써도 됩니다)</h3>
+      <textarea id="mbN" style="height:34vh" placeholder="여기에 이름을 넣어 주세요. 엑셀에서 복사해 붙여 넣어도 됩니다.&#10;&#10;예)&#10;본점	홍길동&#10;본점	김철수&#10;새부천	이영희">${esc(S.mb.names)}</textarea>
+      <div class="g2"><div><h3>한 번에 뽑을 사람</h3><select id="mbC">${[1,2,3,5,10].map(n => `<option value="${n}"${n === S.mb.cnt ? ' selected' : ''}>${n}명 (먼저 빠져나온 순서)</option>`).join('')}</select></div>
+      <div><h3>당첨된 분</h3><label style="font-size:2.2vh;display:flex;gap:1vh;align-items:center;padding:1vh 0"><input type="checkbox" id="mbX" style="width:3vh;height:3vh"${S.mb.ex ? ' checked' : ''}> 다음 판에서 빼기</label></div></div>
+      <p id="mbInfo" style="font-size:2.2vh;margin-top:1vh">전체 ${all.length}명 · 이번 판 구슬 <b style="color:var(--gold)">${left.length}개</b></p>
+      ${S.mb.won.length ? `<h3>지금까지 당첨 (${S.mb.won.length}명)</h3><p style="font-size:2.2vh;color:var(--tx)">${S.mb.won.map((w, i) => `${i + 1}. ${esc((w.g ? w.g + ' ' : '') + w.n)}`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
+      <div class="btns"><button class="btn" id="mbGo" type="button">🔮 구슬 굴리기 ▶</button>${S.mb.won.length ? '<button class="btn g" id="mbClr" type="button">당첨 기록 지우기</button>' : ''}</div></div>`;
+    const take = () => { S.mb.names = $('#mbN').value.trim(); S.mb.cnt = +$('#mbC').value; S.mb.ex = $('#mbX').checked; save(); };
+    $('#mbN').oninput = $('#mbX').onchange = () => { take(); $('#mbInfo').innerHTML = `전체 ${parse(S.mb.names).length}명 · 이번 판 구슬 <b style="color:var(--gold)">${pool().length}개</b>`; };
+    $('#mbGo').onclick = () => { take(); const p = pool(); if(p.length < 2){ alert('구슬이 2개 이상 있어야 합니다.'); return; } run(p); };
+    if(!S.mb.names) $('#mbN').focus();
+    if($('#mbClr')) $('#mbClr').onclick = () => { if(confirm('당첨 기록을 지울까요? 당첨된 분도 다시 구슬에 들어갑니다.')){ S.mb.won = []; save(); setupView(); } };
+  }
+  function run(people){
+    head(`🔮 구슬 룰렛 <small style="font-size:2.4vh;color:var(--dim)">${people.length}명 중 ${Math.min(S.mb.cnt, people.length - 1)}명</small>`);
+    $('#main').innerHTML = `<div class="mbw"><canvas id="mbc"></canvas><div class="mbs"><h4>🏁 앞서는 구슬</h4><ol id="mbL"></ol><h4 id="mbWh" hidden>🎉 당첨</h4><ol id="mbW" class="won"></ol></div><div class="mbo" id="mbO" hidden></div></div>`;
+    const cv = $('#mbc'), ctx = cv.getContext('2d'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const W = box.width, H = box.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const need = Math.min(S.mb.cnt, people.length - 1), n = people.length;
+    const r = Math.max(6, Math.min(18, Math.sqrt(W * H / (n * 38))));
+    const groups = [...new Set(people.map(p => p.g))], PAL = ['#F1CF7A','#4DA3FF','#FF6B8B','#58C27D','#B98CFF','#FF9A3C','#3FD0C9','#E8E8E8'];
+    const gap = r * 2.7, fy = H * .8, ey = H * .94, gy = H * .2;
+    const segs = [[0, -H, 0, H], [W, -H, W, H], [0, fy, W / 2 - gap / 2, ey], [W, fy, W / 2 + gap / 2, ey], [W / 2 - gap / 2, ey, W / 2 - gap / 2, H + r * 4], [W / 2 + gap / 2, ey, W / 2 + gap / 2, H + r * 4]];
+    const pegs = [], pr = Math.max(3, r * .45), sp = Math.max(r * 4.6, W / 18);
+    for(let y = gy + r * 4, row = 0; y < fy - r * 3; y += sp * .62, row++) for(let x = (row % 2 ? sp / 2 : sp); x < W - r * 2; x += sp) pegs.push([x, y]);
+    const rots = [{x: W * .27, y: (gy + fy) / 2, L: W * .1, w: 1.7, a: 0}, {x: W * .73, y: (gy + fy) / 2, L: W * .1, w: -1.7, a: 1}];
+    const order = shuf(people), ms = [], perRow = Math.max(1, Math.floor((W - r * 2) / (r * 2.25)));
+    order.forEach((p, i) => { const row = Math.floor(i / perRow), col = i % perRow; ms.push({p, c: PAL[groups.indexOf(p.g) % PAL.length], x: r * 1.2 + col * r * 2.25 + Math.random() * r * .3, y: gy - r * 1.2 - row * r * 2.2, vx: 0, vy: 0, still: 0}); });
+    const out = []; let gate = true, t0 = performance.now(), last = t0, lastL = 0, done = false, cd = 3;
+    const G = H * .6, E = .4, VMAX = H * .75; let slow = 1;
+    function hitSeg(m, x1, y1, x2, y2, svx, svy){
+      const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1; let t = ((m.x - x1) * dx + (m.y - y1) * dy) / l2; t = Math.max(0, Math.min(1, t));
+      const qx = x1 + t * dx, qy = y1 + t * dy, ex = m.x - qx, ey2 = m.y - qy, d = Math.hypot(ex, ey2);
+      if(d >= r || d === 0) return; const nx = ex / d, ny = ey2 / d; m.x += nx * (r - d); m.y += ny * (r - d);
+      const sx = typeof svx === 'function' ? svx(qx, qy) : [0, 0], rvx = m.vx - sx[0], rvy = m.vy - sx[1], vn = rvx * nx + rvy * ny;
+      if(vn < 0){ let ux = rvx - (1 + E) * vn * nx, uy = rvy - (1 + E) * vn * ny; m.vx = ux * .99 + sx[0]; m.vy = uy * .99 + sx[1]; }
+    }
+    function step(dt){
+      rots.forEach(o => o.a += o.w * dt);
+      for(const m of ms){ m.vy += G * dt; const sp2 = Math.hypot(m.vx, m.vy); if(sp2 > VMAX){ m.vx *= VMAX / sp2; m.vy *= VMAX / sp2; } m.x += m.vx * dt; m.y += m.vy * dt; }
+      for(let i = 0; i < ms.length; i++){ const a = ms[i]; for(let j = i + 1; j < ms.length; j++){ const b = ms[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if(d2 >= 4 * r * r || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, o = (2 * r - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if(vn < 0){ const im = -(1 + E) * vn / 2; a.vx -= im * nx; a.vy -= im * ny; b.vx += im * nx; b.vy += im * ny; } } }
+      for(const m of ms){
+        segs.forEach(s => hitSeg(m, s[0], s[1], s[2], s[3]));
+        if(gate) hitSeg(m, 0, gy, W, gy);
+        for(const q of pegs){ const dx = m.x - q[0], dy = m.y - q[1], d = Math.hypot(dx, dy); if(d < r + pr && d > 0){ const nx = dx / d, ny = dy / d; m.x = q[0] + nx * (r + pr); m.y = q[1] + ny * (r + pr); const vn = m.vx * nx + m.vy * ny; if(vn < 0){ m.vx -= (1 + E) * vn * nx; m.vy -= (1 + E) * vn * ny; m.vx += (Math.random() - .5) * r * 2; } } }
+        rots.forEach(o => { const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; hitSeg(m, o.x - cx, o.y - cy, o.x + cx, o.y + cy, (px, py) => [-o.w * (py - o.y), o.w * (px - o.x)]); });
+      }
+    }
+    function draw(now){
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0f0f14'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(241,207,122,.18)'; ctx.fillRect(W / 2 - gap / 2, ey, gap, H - ey);
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#B8862B'; ctx.lineWidth = Math.max(3, r * .35);
+      segs.slice(2).forEach(s => { ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.stroke(); });
+      if(gate){ ctx.strokeStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      ctx.fillStyle = '#F1CF7A'; pegs.forEach(q => { ctx.beginPath(); ctx.arc(q[0], q[1], pr, 0, 7); ctx.fill(); });
+      ctx.strokeStyle = '#FF6B8B'; ctx.lineWidth = Math.max(4, r * .5); rots.forEach(o => { const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; ctx.beginPath(); ctx.moveTo(o.x - cx, o.y - cy); ctx.lineTo(o.x + cx, o.y + cy); ctx.stroke(); });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 ${Math.max(7, r * .62)}px 'Malgun Gothic',sans-serif`;
+      for(const m of ms){ const g = ctx.createRadialGradient(m.x - r * .35, m.y - r * .35, r * .1, m.x, m.y, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, m.c); g.addColorStop(1, m.c + '99');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, 7); ctx.fill(); if(r >= 9){ ctx.fillStyle = '#111'; ctx.fillText(m.p.n.slice(0, 3), m.x, m.y + r * .05); } }
+      if(gate){ ctx.fillStyle = '#F1CF7A'; ctx.font = `900 ${H * .16}px 'Malgun Gothic',sans-serif`; ctx.fillText(String(cd), W / 2, H * .5); }
+    }
+    function lead(){
+      const L = ms.slice().sort((a, b) => b.y - a.y).slice(0, 5);
+      $('#mbL').innerHTML = L.map(m => `<li><i style="background:${m.c}"></i>${esc(m.p.n)}${m.p.g ? ` <small>${esc(m.p.g)}</small>` : ''}</li>`).join('');
+    }
+    function finish(){
+      done = true; sfx.ok(); confetti();
+      out.forEach(m => S.mb.won.push(m.p)); save();
+      $('#mbO').hidden = false;
+      $('#mbO').innerHTML = `<div class="mbcard"><div class="hint" style="margin:0">🎉 당첨을 축하합니다!</div>${out.map((m, i) => `<div class="mbwin">${need > 1 ? `<u>${i + 1}</u>` : ''}${m.p.g ? `<small>${esc(m.p.g)}</small>` : ''}<b class="gold">${esc(m.p.n)}</b></div>`).join('')}
+        <div class="btns"><button class="btn" data-m="again" type="button">한 번 더 굴리기 ▶</button><button class="btn g" data-m="set" type="button">이름·설정 보기</button></div></div>`;
+      $('#mbO').onclick = e => { const b = e.target.closest('[data-m]'); if(!b) return; if(b.dataset.m === 'again'){ const p = pool(); if(p.length < 2){ alert('남은 구슬이 2개보다 적습니다.'); setupView(); return; } run(p); } else setupView(); };
+    }
+    const loop = now => {
+      if(!alive) return;
+      let dt = Math.min(.05, (now - last) / 1000); last = now;
+      const el = (now - t0) / 1000;
+      if(gate){ const c = 3 - Math.floor(el); if(c !== cd && c > 0){ cd = c; sfx.tick(); } if(el >= 3){ gate = false; sfx.go(); } }
+      if(!done){
+        const near = !gate && ms.some(m => m.y > ey - r * 4);
+        slow += ((near ? .35 : 1) - slow) * .08; dt *= slow;
+        const sub = 6; for(let k = 0; k < sub; k++) step(dt / sub);
+        for(let i = ms.length - 1; i >= 0; i--){ const m = ms[i];
+          if(Math.hypot(m.vx, m.vy) < r * 1.5 && !gate) m.still += dt; else m.still = 0;
+          if(m.still > 1.6){ m.vx += (Math.random() - .5) * r * 30; m.vy -= r * 12; m.still = 0; }
+          if(m.y > H + r){ ms.splice(i, 1); out.push(m); tone(660 + out.length * 80, .25, 'triangle', .14);
+            $('#mbWh').hidden = false; $('#mbW').innerHTML = out.map(o => `<li><i style="background:${o.c}"></i>${esc(o.p.n)}${o.p.g ? ` <small>${esc(o.p.g)}</small>` : ''}</li>`).join(''); } }
+        if(out.length >= need){ draw(now); finish(); return; }
+        if(now - lastL > 250){ lastL = now; lead(); }
+      }
+      draw(now); raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  cur = { end(){ alive = false; cancelAnimationFrame(raf); } };
+  setupView();
 }
 
 /* 최종 순위 */
