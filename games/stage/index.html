@@ -433,7 +433,7 @@ function marble(){
     const order = shuf(people), ms = [], perRow = Math.max(1, Math.floor((W - r * 2) / (r * 2.25)));
     order.forEach((p, i) => { const row = Math.floor(i / perRow), col = i % perRow; ms.push({p, c: PAL[groups.indexOf(p.g) % PAL.length], x: r * 1.2 + col * r * 2.25 + Math.random() * r * .3, y: gy - r * 1.2 - row * r * 2.2, vx: 0, vy: 0, still: 0}); });
     const out = []; let gate = true, t0 = performance.now(), last = t0, lastL = 0, done = false, cd = 3;
-    const G = H * .6, E = .4, VMAX = H * .75; let slow = 1;
+    const G = H * .6, E = .4, VMAX = H * .75; let slow = 1, slowT = 0;
     function hitSeg(m, x1, y1, x2, y2, svx, svy){
       const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1; let t = ((m.x - x1) * dx + (m.y - y1) * dy) / l2; t = Math.max(0, Math.min(1, t));
       const qx = x1 + t * dx, qy = y1 + t * dy, ex = m.x - qx, ey2 = m.y - qy, d = Math.hypot(ex, ey2);
@@ -443,7 +443,7 @@ function marble(){
     }
     function step(dt){
       rots.forEach(o => o.a += o.w * dt);
-      for(const m of ms){ m.vy += G * dt; const sp2 = Math.hypot(m.vx, m.vy); if(sp2 > VMAX){ m.vx *= VMAX / sp2; m.vy *= VMAX / sp2; } m.x += m.vx * dt; m.y += m.vy * dt; }
+      for(const m of ms){ m.vy += G * dt; if(m.y > fy - r) m.vx += Math.sign(W / 2 - m.x) * G * .25 * dt; const sp2 = Math.hypot(m.vx, m.vy); if(sp2 > VMAX){ m.vx *= VMAX / sp2; m.vy *= VMAX / sp2; } m.x += m.vx * dt; m.y += m.vy * dt; }
       for(let i = 0; i < ms.length; i++){ const a = ms[i]; for(let j = i + 1; j < ms.length; j++){ const b = ms[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if(d2 >= 4 * r * r || d2 === 0) continue;
         const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, o = (2 * r - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
         const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if(vn < 0){ const im = -(1 + E) * vn / 2; a.vx -= im * nx; a.vy -= im * ny; b.vx += im * nx; b.vy += im * ny; } } }
@@ -487,11 +487,12 @@ function marble(){
       if(gate){ const c = 3 - Math.floor(el); if(c !== cd && c > 0){ cd = c; sfx.tick(); } if(el >= 3){ gate = false; sfx.go(); } }
       if(!done){
         const near = !gate && ms.some(m => m.y > ey - r * 4);
-        slow += ((near ? .35 : 1) - slow) * .08; dt *= slow;
+        if(near) slowT += dt; else slowT = 0;
+        slow += ((near && slowT < 2.5 ? .35 : 1) - slow) * .08; dt *= slow;
         const sub = 6; for(let k = 0; k < sub; k++) step(dt / sub);
         for(let i = ms.length - 1; i >= 0; i--){ const m = ms[i];
           if(Math.hypot(m.vx, m.vy) < r * 1.5 && !gate) m.still += dt; else m.still = 0;
-          if(m.still > 1.6){ m.vx += (Math.random() - .5) * r * 30; m.vy -= r * 12; m.still = 0; }
+          if(m.still > 1.2){ if(m.y > fy - r * 2){ m.vx += Math.sign(W / 2 - m.x) * r * 14; m.vy += r * 6; } else { m.vx += (Math.random() - .5) * r * 30; m.vy -= r * 12; } m.still = 0; }
           if(m.y > H + r){ ms.splice(i, 1); out.push(m); tone(660 + out.length * 80, .25, 'triangle', .14);
             $('#mbWh').hidden = false; $('#mbW').innerHTML = out.map(o => `<li><i style="background:${o.c}"></i>${esc(o.p.n)}${o.p.g ? ` <small>${esc(o.p.g)}</small>` : ''}</li>`).join(''); } }
         if(out.length >= need){ draw(now); finish(); return; }
