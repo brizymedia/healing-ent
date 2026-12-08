@@ -454,8 +454,8 @@ function marble(){
     bumpers(U * 26);
     pegField(U * 20, U * 11, U * 8, Math.max(2.5, U * .7));
     mills([.5], 16, 1.6);
-    const gap = r * 2.7, fy = y + U * 4, ey = fy + U * 14, FIN = ey + U * 6, WH = FIN + U * 6;
-    segs.push([0, fy, CW / 2 - gap / 2, ey], [CW, fy, CW / 2 + gap / 2, ey], [CW / 2 - gap / 2, ey, CW / 2 - gap / 2, WH + U * 130], [CW / 2 + gap / 2, ey, CW / 2 + gap / 2, WH + U * 130]);
+    const gap = r * 2.7, fy = y + U * 4, ey = fy + U * 14, FIN = ey + U * 6, WH = FIN + U * 22 + r * 2.05 * 5;
+    segs.push([0, fy, CW / 2 - gap / 2, ey], [CW, fy, CW / 2 + gap / 2, ey], [CW / 2 - gap / 2, ey, CW / 2 - gap / 2, WH], [CW / 2 + gap / 2, ey, CW / 2 + gap / 2, WH], [CW / 2 - gap / 2, WH, CW / 2 + gap / 2, WH]);
     const fall = []; let endT = -1;
     segs.unshift([0, -H, 0, WH + H], [CW, -H, CW, WH + H]);
     /* 마지막 입구: 세 번 맞으면 깨지는 문 */
@@ -485,6 +485,7 @@ function marble(){
       for(const m of ms){
         for(const s of segs) if(m.y > Math.min(s[1], s[3]) - r && m.y < Math.max(s[1], s[3]) + r) hitSeg(m, s[0], s[1], s[2], s[3]);
         if(gate) hitSeg(m, 0, gy, CW, gy);
+        if(out.length >= need && Math.abs(m.y - FIN) < r * 2) hitSeg(m, CW / 2 - gap / 2, FIN, CW / 2 + gap / 2, FIN);
         if(hp > 0 && Math.abs(m.y - DY) < r * 2){ const pv = m.vy; hitSeg(m, CW / 2 - gap / 2, DY, CW / 2 + gap / 2, DY);
           if(pv > U * 9 && m.vy < pv * .5 && m.y < DY && simT - lastHit > .4){ hp--; lastHit = simT; flash = 1; tone(hp ? 300 : 900, hp ? .18 : .4, 'square', .12); } }
         for(const q of pegs) if(Math.abs(q[1] - m.y) < r + q[2]) hitBall(m, q, E, false);
@@ -557,13 +558,13 @@ function marble(){
           if(m.still > 1.2){ if(m.y > fy - r * 2){ m.vx += Math.sign(CW / 2 - m.x) * r * 14; m.vy += r * 6; } else { m.vx += (Math.random() - .5) * r * 30; m.vy -= r * 12; } m.still = 0; }
           if(m.y > FIN + r && out.length < need){ ms.splice(i, 1); out.push(m); fall.push(m); tone(660 + out.length * 80, .25, 'triangle', .14);
             $('#mbWh').hidden = false; $('#mbW').innerHTML = out.map(o => `<li><i style="background:${o.c}"></i>${esc(o.p.n)}${o.p.g ? ` <small>${esc(o.p.g)}</small>` : ''}</li>`).join(''); } }
-        fall.forEach(f => { f.vy = Math.min(f.vy + G * dt, VMAX * .7); f.vx = 0; f.y += f.vy * dt; f.x += (CW / 2 - f.x) * .2; });
+        fall.forEach((f, i) => { const floor = WH - r - i * r * 2.05; f.vy = Math.min(f.vy + G * dt, VMAX * .7); f.vx = 0; f.y = Math.min(floor, f.y + f.vy * dt); if(f.y >= floor) f.vy = 0; f.x += (CW / 2 - f.x) * .2; });
         if(!gate){ const L = endT >= 0 ? fall[fall.length - 1] : ms.reduce((a, b) => b.y > a.y ? b : a, ms[0]); const k = Math.min(1, dt / Math.max(slow, .05) * 3);
           camZ += (ZOOM - camZ) * k * .5; const hw = CW / 2 / camZ, hh = H / 2 / camZ;
-          const tx = Math.max(hw, Math.min(CW - hw, L.x)), ty = Math.max(hh, Math.min((endT >= 0 ? WH + U * 120 : WH + U * 6) - hh, L.y + hh * .15));
+          const tx = Math.max(hw, Math.min(CW - hw, L.x)), ty = Math.max(hh, Math.min(WH + U * 6 - hh, L.y + hh * .15));
           camX += (tx - camX) * k; camY += (ty - camY) * k; }
         if(out.length >= need && endT < 0) endT = now;
-        if(endT >= 0 && now - endT > 2200){ draw(); finish(); return; }
+        if(endT >= 0 && now - endT > 2000){ draw(); finish(); return; }
         if(now - lastL > 250){ lastL = now; lead(); }
       }
       draw(); raf = requestAnimationFrame(loop);
