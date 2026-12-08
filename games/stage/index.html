@@ -424,50 +424,90 @@ function marble(){
     const cv = $('#mbc'), ctx = cv.getContext('2d'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     const W = box.width, H = box.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const need = Math.min(S.mb.cnt, people.length - 1), n = people.length;
-    const r = Math.max(6, Math.min(18, Math.sqrt(W * H / (n * 38))));
-    const groups = [...new Set(people.map(p => p.g))], PAL = ['#F1CF7A','#4DA3FF','#FF6B8B','#58C27D','#B98CFF','#FF9A3C','#3FD0C9','#E8E8E8'];
-    const gap = r * 2.7, fy = H * .8, ey = H * .94, gy = H * .2;
-    const segs = [[0, -H, 0, H], [W, -H, W, H], [0, fy, W / 2 - gap / 2, ey], [W, fy, W / 2 + gap / 2, ey], [W / 2 - gap / 2, ey, W / 2 - gap / 2, H + r * 4], [W / 2 + gap / 2, ey, W / 2 + gap / 2, H + r * 4]];
-    const pegs = [], pr = Math.max(3, r * .45), sp = Math.max(r * 4.6, W / 18);
-    for(let y = gy + r * 4, row = 0; y < fy - r * 3; y += sp * .62, row++) for(let x = (row % 2 ? sp / 2 : sp); x < W - r * 2; x += sp) pegs.push([x, y]);
-    const rots = [{x: W * .27, y: (gy + fy) / 2, L: W * .1, w: 1.7, a: 0}, {x: W * .73, y: (gy + fy) / 2, L: W * .1, w: -1.7, a: 1}];
-    const order = shuf(people), ms = [], perRow = Math.max(1, Math.floor((W - r * 2) / (r * 2.25)));
-    order.forEach((p, i) => { const row = Math.floor(i / perRow), col = i % perRow; ms.push({p, c: PAL[groups.indexOf(p.g) % PAL.length], x: r * 1.2 + col * r * 2.25 + Math.random() * r * .3, y: gy - r * 1.2 - row * r * 2.2, vx: 0, vy: 0, still: 0}); });
-    const out = []; let gate = true, t0 = performance.now(), last = t0, lastL = 0, done = false, cd = 3;
-    const G = H * .6, E = .4, VMAX = H * .75; let slow = 1, slowT = 0;
-    function hitSeg(m, x1, y1, x2, y2, svx, svy){
+    /* 긴 코스(마블 룰렛 형식): 화면은 앞선 구슬을 따라 내려간다 */
+    const MW = W * .07, CW = W - MW, U = CW / 100;
+    const r = n <= 40 ? U * 1.7 : n <= 120 ? U * 1.25 : U * .95;
+    const PAL = ['#FF5A5F','#FFB400','#3EC1D3','#7BD389','#A37CF0','#FF8C42','#4DA3FF','#F15BB5','#00C49A','#F7E26B','#C0C0C0','#FF7B9C','#5BC0EB','#9BC53D','#E55934','#B388EB'];
+    const order = shuf(people), perRow = Math.max(1, Math.floor((CW - r * 2) / (r * 2.25))), rows = Math.ceil(n / perRow);
+    const gy = rows * r * 2.25 + r * 2;
+    const segs = [], pegs = [], bump = [], rots = [];
+    let y = gy + U * 6;
+    const pegField = (h, sx, sy, pr) => { for(let yy = y, row = 0; yy < y + h; yy += sy, row++) for(let x = (row % 2 ? sx / 2 : sx); x < CW - r * 1.5; x += sx) pegs.push([x, yy, pr]); y += h; };
+    const zig = k => { for(let i = 0; i < k; i++){ if(i % 2) segs.push([CW, y, CW * .2, y + U * 15]); else segs.push([0, y, CW * .8, y + U * 15]); y += U * 20; } y += U * 4; };
+    const mills = (xs, L, w) => { y += U * 10; xs.forEach((x, i) => rots.push({x: CW * x, y, L: U * L, w: i % 2 ? -w : w, a: i})); y += U * 12; };
+    const funnel = g => { segs.push([0, y, CW / 2 - g, y + U * 16], [CW, y, CW / 2 + g, y + U * 16], [CW / 2 - g, y + U * 16, CW / 2 - g, y + U * 21], [CW / 2 + g, y + U * 16, CW / 2 + g, y + U * 21]); y += U * 26; };
+    const bumpers = h => { for(let yy = y + U * 5, row = 0; yy < y + h; yy += U * 13, row++) for(let x = CW * (row % 2 ? .2 : .1); x < CW * .95; x += CW * .2) bump.push([x, yy, U * 3.2]); y += h; };
+    pegField(U * 18, U * 9, U * 6.5, Math.max(2.5, U * .6));
+    zig(2);
+    mills([.2, .5, .8], 10, 2.3);
+    funnel(U * 7 + r);
+    bumpers(U * 30);
+    mills([.33, .67], 13, -2.0);
+    pegField(U * 18, U * 8, U * 6, Math.max(2.5, U * .6));
+    mills([.5], 16, 1.6);
+    const gap = r * 2.7, fy = y + U * 4, ey = fy + U * 14, FIN = ey + U * 6, WH = FIN + U * 6;
+    segs.push([0, fy, CW / 2 - gap / 2, ey], [CW, fy, CW / 2 + gap / 2, ey], [CW / 2 - gap / 2, ey, CW / 2 - gap / 2, WH + r * 4], [CW / 2 + gap / 2, ey, CW / 2 + gap / 2, WH + r * 4]);
+    segs.unshift([0, -H, 0, WH + H], [CW, -H, CW, WH + H]);
+    const ms = order.map((p, i) => { const row = Math.floor(i / perRow), col = i % perRow; return {p, c: PAL[i % PAL.length], x: r * 1.2 + col * r * 2.25 + Math.random() * r * .3, y: gy - r * 1.2 - row * r * 2.25, vx: 0, vy: 0, still: 0}; });
+    const out = []; let gate = true, t0 = performance.now(), last = t0, lastL = 0, done = false, cd = 3, camY = 0;
+    const G = U * 85, E = .4, VMAX = U * 95; let slow = 1, slowT = 0;
+    function hitSeg(m, x1, y1, x2, y2, svx){
       const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1; let t = ((m.x - x1) * dx + (m.y - y1) * dy) / l2; t = Math.max(0, Math.min(1, t));
       const qx = x1 + t * dx, qy = y1 + t * dy, ex = m.x - qx, ey2 = m.y - qy, d = Math.hypot(ex, ey2);
       if(d >= r || d === 0) return; const nx = ex / d, ny = ey2 / d; m.x += nx * (r - d); m.y += ny * (r - d);
-      const sx = typeof svx === 'function' ? svx(qx, qy) : [0, 0], rvx = m.vx - sx[0], rvy = m.vy - sx[1], vn = rvx * nx + rvy * ny;
-      if(vn < 0){ let ux = rvx - (1 + E) * vn * nx, uy = rvy - (1 + E) * vn * ny; m.vx = ux * .99 + sx[0]; m.vy = uy * .99 + sx[1]; }
+      const sx = svx ? svx(qx, qy) : [0, 0], rvx = m.vx - sx[0], rvy = m.vy - sx[1], vn = rvx * nx + rvy * ny;
+      if(vn < 0){ const ux = rvx - (1 + E) * vn * nx, uy = rvy - (1 + E) * vn * ny; m.vx = ux * .99 + sx[0]; m.vy = uy * .99 + sx[1]; }
+    }
+    function hitBall(m, q, e, kick){
+      const dx = m.x - q[0], dy = m.y - q[1], d = Math.hypot(dx, dy), R = r + q[2]; if(d >= R || d === 0) return false;
+      const nx = dx / d, ny = dy / d; m.x = q[0] + nx * R; m.y = q[1] + ny * R; const vn = m.vx * nx + m.vy * ny;
+      if(vn < 0){ m.vx -= (1 + e) * vn * nx; m.vy -= (1 + e) * vn * ny; m.vx += (Math.random() - .5) * r * 2; if(kick){ m.vx += nx * U * 18; m.vy += ny * U * 18; } return true; } return false;
     }
     function step(dt){
       rots.forEach(o => o.a += o.w * dt);
-      for(const m of ms){ m.vy += G * dt; if(m.y > fy - r) m.vx += Math.sign(W / 2 - m.x) * G * .25 * dt; const sp2 = Math.hypot(m.vx, m.vy); if(sp2 > VMAX){ m.vx *= VMAX / sp2; m.vy *= VMAX / sp2; } m.x += m.vx * dt; m.y += m.vy * dt; }
-      for(let i = 0; i < ms.length; i++){ const a = ms[i]; for(let j = i + 1; j < ms.length; j++){ const b = ms[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if(d2 >= 4 * r * r || d2 === 0) continue;
+      for(const m of ms){ m.vy += G * dt; if(m.y > fy - r) m.vx += Math.sign(CW / 2 - m.x) * G * .25 * dt; const s2 = Math.hypot(m.vx, m.vy); if(s2 > VMAX){ m.vx *= VMAX / s2; m.vy *= VMAX / s2; } m.x += m.vx * dt; m.y += m.vy * dt; }
+      const srt = ms.slice().sort((a, b) => a.y - b.y);
+      for(let i = 0; i < srt.length; i++){ const a = srt[i]; for(let j = i + 1; j < srt.length; j++){ const b = srt[j], dy = b.y - a.y; if(dy >= 2 * r) break; const dx = b.x - a.x, d2 = dx * dx + dy * dy; if(d2 >= 4 * r * r || d2 === 0) continue;
         const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, o = (2 * r - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
         const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if(vn < 0){ const im = -(1 + E) * vn / 2; a.vx -= im * nx; a.vy -= im * ny; b.vx += im * nx; b.vy += im * ny; } } }
       for(const m of ms){
-        segs.forEach(s => hitSeg(m, s[0], s[1], s[2], s[3]));
-        if(gate) hitSeg(m, 0, gy, W, gy);
-        for(const q of pegs){ const dx = m.x - q[0], dy = m.y - q[1], d = Math.hypot(dx, dy); if(d < r + pr && d > 0){ const nx = dx / d, ny = dy / d; m.x = q[0] + nx * (r + pr); m.y = q[1] + ny * (r + pr); const vn = m.vx * nx + m.vy * ny; if(vn < 0){ m.vx -= (1 + E) * vn * nx; m.vy -= (1 + E) * vn * ny; m.vx += (Math.random() - .5) * r * 2; } } }
-        rots.forEach(o => { const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; hitSeg(m, o.x - cx, o.y - cy, o.x + cx, o.y + cy, (px, py) => [-o.w * (py - o.y), o.w * (px - o.x)]); });
+        for(const s of segs) if(m.y > Math.min(s[1], s[3]) - r && m.y < Math.max(s[1], s[3]) + r) hitSeg(m, s[0], s[1], s[2], s[3]);
+        if(gate) hitSeg(m, 0, gy, CW, gy);
+        for(const q of pegs) if(Math.abs(q[1] - m.y) < r + q[2]) hitBall(m, q, E, false);
+        for(const q of bump) if(Math.abs(q[1] - m.y) < r + q[2] && hitBall(m, q, .9, true)) q[3] = 1;
+        rots.forEach(o => { if(Math.abs(o.y - m.y) < o.L + r){ const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; hitSeg(m, o.x - cx, o.y - cy, o.x + cx, o.y + cy, (px, py) => [-o.w * (py - o.y), o.w * (px - o.x)]); } });
       }
     }
-    function draw(now){
+    const short = s => { const m = /^(\d+)번/.exec(s); return m ? m[1] : s.slice(0, 3); };
+    function draw(){
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#0f0f14'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(241,207,122,.18)'; ctx.fillRect(W / 2 - gap / 2, ey, gap, H - ey);
-      ctx.lineCap = 'round'; ctx.strokeStyle = '#B8862B'; ctx.lineWidth = Math.max(3, r * .35);
-      segs.slice(2).forEach(s => { ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.stroke(); });
-      if(gate){ ctx.strokeStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-      ctx.fillStyle = '#F1CF7A'; pegs.forEach(q => { ctx.beginPath(); ctx.arc(q[0], q[1], pr, 0, 7); ctx.fill(); });
-      ctx.strokeStyle = '#FF6B8B'; ctx.lineWidth = Math.max(4, r * .5); rots.forEach(o => { const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; ctx.beginPath(); ctx.moveTo(o.x - cx, o.y - cy); ctx.lineTo(o.x + cx, o.y + cy); ctx.stroke(); });
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 ${Math.max(7, r * .62)}px 'Malgun Gothic',sans-serif`;
-      for(const m of ms){ const g = ctx.createRadialGradient(m.x - r * .35, m.y - r * .35, r * .1, m.x, m.y, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, m.c); g.addColorStop(1, m.c + '99');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, 7); ctx.fill(); if(r >= 9){ ctx.fillStyle = '#111'; ctx.fillText(m.p.n.slice(0, 3), m.x, m.y + r * .05); } }
-      if(gate){ ctx.fillStyle = '#F1CF7A'; ctx.font = `900 ${H * .16}px 'Malgun Gothic',sans-serif`; ctx.fillText(String(cd), W / 2, H * .5); }
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#141a33'); bg.addColorStop(1, '#0c0f1e'); ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, H);
+      ctx.save(); ctx.translate(0, -camY);
+      const top = camY - U * 20, bot = camY + H + U * 20, vis = (a, b) => Math.max(a, b) > top && Math.min(a, b) < bot;
+      for(let k = 0; k < 2; k++){ const yy = FIN + k * 0; ctx.fillStyle = '#fff'; for(let x = CW / 2 - gap / 2, i = 0; x < CW / 2 + gap / 2; x += gap / 6, i++){ ctx.fillStyle = i % 2 ? '#fff' : '#111'; ctx.fillRect(x, yy, gap / 6, U * 1.2); } }
+      ctx.fillStyle = 'rgba(241,207,122,.15)'; ctx.fillRect(CW / 2 - gap / 2, ey, gap, WH - ey + H);
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#D6A64A'; ctx.lineWidth = Math.max(3, U * .5);
+      segs.slice(2).forEach(s => { if(!vis(s[1], s[3])) return; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.stroke(); });
+      if(gate){ ctx.strokeStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(CW, gy); ctx.stroke(); }
+      ctx.fillStyle = '#F1CF7A'; pegs.forEach(q => { if(vis(q[1], q[1])){ ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, 7); ctx.fill(); } });
+      bump.forEach(q => { if(!vis(q[1], q[1])) return; ctx.fillStyle = q[3] ? '#ffd1dc' : '#FF6B8B'; ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, 7); ctx.fill(); ctx.fillStyle = '#7a1c33'; ctx.beginPath(); ctx.arc(q[0], q[1], q[2] * .55, 0, 7); ctx.fill(); q[3] = 0; });
+      ctx.strokeStyle = '#5BC0EB'; ctx.lineWidth = Math.max(4, U * .9); rots.forEach(o => { if(!vis(o.y - o.L, o.y + o.L)) return; const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; ctx.beginPath(); ctx.moveTo(o.x - cx, o.y - cy); ctx.lineTo(o.x + cx, o.y + cy); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(o.x, o.y, U * .8, 0, 7); ctx.fill(); });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lead5 = new Set(ms.slice().sort((a, b) => b.y - a.y).slice(0, 5));
+      for(const m of ms){ if(!vis(m.y, m.y)) continue; const g = ctx.createRadialGradient(m.x - r * .35, m.y - r * .35, r * .1, m.x, m.y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, m.c); g.addColorStop(1, m.c + 'aa');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, 7); ctx.fill();
+        if(r >= 8){ ctx.font = `800 ${Math.max(8, r * .8)}px 'Malgun Gothic',sans-serif`; ctx.fillStyle = '#111'; ctx.fillText(short(m.p.n), m.x, m.y + r * .05); } }
+      ctx.font = `800 ${Math.max(12, U * 1.6)}px 'Malgun Gothic',sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = '#000';
+      for(const m of ms){ if(!vis(m.y, m.y) || (n > 12 && !lead5.has(m))) continue; const t = m.p.n; ctx.strokeText(t, m.x, m.y - r - U * 1.3); ctx.fillStyle = '#fff'; ctx.fillText(t, m.x, m.y - r - U * 1.3); }
+      ctx.restore();
+      /* 미니맵 */
+      const sc = (H - 20) / (WH + U * 6), mx = CW + 8, mw = MW - 12;
+      ctx.fillStyle = '#0a0a10'; ctx.fillRect(CW, 0, MW, H);
+      ctx.fillStyle = '#1d2240'; ctx.fillRect(mx, 10, mw, (WH + U * 6) * sc);
+      ctx.strokeStyle = '#D6A64A'; ctx.lineWidth = 1; segs.slice(2).forEach(s => { ctx.beginPath(); ctx.moveTo(mx + s[0] / CW * mw, 10 + s[1] * sc); ctx.lineTo(mx + s[2] / CW * mw, 10 + s[3] * sc); ctx.stroke(); });
+      ms.forEach(m => { ctx.fillStyle = m.c; ctx.fillRect(mx + m.x / CW * mw - 1.5, 10 + m.y * sc - 1.5, 3, 3); });
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(mx - 2, 10 + camY * sc, mw + 4, H * sc);
+      if(gate){ ctx.fillStyle = '#F1CF7A'; ctx.font = `900 ${H * .2}px 'Malgun Gothic',sans-serif`; ctx.lineWidth = 8; ctx.strokeText(String(cd), CW / 2, H * .55); ctx.fillText(String(cd), CW / 2, H * .55); }
     }
     function lead(){
       const L = ms.slice().sort((a, b) => b.y - a.y).slice(0, 5);
@@ -487,19 +527,21 @@ function marble(){
       const el = (now - t0) / 1000;
       if(gate){ const c = 3 - Math.floor(el); if(c !== cd && c > 0){ cd = c; sfx.tick(); } if(el >= 3){ gate = false; sfx.go(); } }
       if(!done){
-        const near = !gate && ms.some(m => m.y > ey - r * 4);
+        let ly = -1e9; for(const m of ms) if(m.y > ly) ly = m.y;
+        const near = !gate && ly > ey - U * 10;
         if(near) slowT += dt; else slowT = 0;
-        slow += ((near && slowT < 2.5 ? .35 : 1) - slow) * .08; dt *= slow;
+        slow += ((near && slowT < 3 ? .3 : 1) - slow) * .08; dt *= slow;
         const sub = 6; for(let k = 0; k < sub; k++) step(dt / sub);
         for(let i = ms.length - 1; i >= 0; i--){ const m = ms[i];
           if(Math.hypot(m.vx, m.vy) < r * 1.5 && !gate) m.still += dt; else m.still = 0;
-          if(m.still > 1.2){ if(m.y > fy - r * 2){ m.vx += Math.sign(W / 2 - m.x) * r * 14; m.vy += r * 6; } else { m.vx += (Math.random() - .5) * r * 30; m.vy -= r * 12; } m.still = 0; }
-          if(m.y > H + r){ ms.splice(i, 1); out.push(m); tone(660 + out.length * 80, .25, 'triangle', .14);
+          if(m.still > 1.2){ if(m.y > fy - r * 2){ m.vx += Math.sign(CW / 2 - m.x) * r * 14; m.vy += r * 6; } else { m.vx += (Math.random() - .5) * r * 30; m.vy -= r * 12; } m.still = 0; }
+          if(m.y > FIN + r){ ms.splice(i, 1); out.push(m); tone(660 + out.length * 80, .25, 'triangle', .14);
             $('#mbWh').hidden = false; $('#mbW').innerHTML = out.map(o => `<li><i style="background:${o.c}"></i>${esc(o.p.n)}${o.p.g ? ` <small>${esc(o.p.g)}</small>` : ''}</li>`).join(''); } }
-        if(out.length >= need){ draw(now); finish(); return; }
+        if(!gate){ const tgt = Math.max(0, Math.min(WH + U * 6 - H, ly - H * .62)); camY += (tgt - camY) * Math.min(1, dt / Math.max(slow, .05) * 4); }
+        if(out.length >= need){ draw(); finish(); return; }
         if(now - lastL > 250){ lastL = now; lead(); }
       }
-      draw(now); raf = requestAnimationFrame(loop);
+      draw(); raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
   }
