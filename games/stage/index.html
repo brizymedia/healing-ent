@@ -134,9 +134,10 @@ const PRESET_NAMES = '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const EVS = { dream: {title: '드림재무라이프 2026 해외여행 워크샵'} };
+const EVS = { kiba: {title: '2026 KIBA서울 송년의 밤', names: "1번 테이블\n2번 테이블\n3번 테이블\n4번 테이블\n5번 테이블\n6번 테이블\n7번 테이블\n8번 테이블\n9번 테이블\n10번 테이블\n11번 테이블\n12번 테이블\n13번 테이블\n14번 테이블\n15번 테이블\n16번 테이블\n17번 테이블\n18번 테이블\n19번 테이블\n20번 테이블\n21번 테이블\n22번 테이블\n23번 테이블\n24번 테이블\n25번 테이블\n26번 테이블\n27번 테이블\n28번 테이블\n29번 테이블\n30번 테이블", unit: '테이블', cnt: '개', head: '추첨할 테이블 (한 줄에 하나 · 빼고 싶은 테이블은 지우면 됩니다)', marble: 1}, dream: {title: '드림재무라이프 2026 해외여행 워크샵'} };
 const evk = new URLSearchParams(location.search).get('ev') || PRESET;
 const EV = EVS[evk] || {title: '힐링엔터테인먼트 화면 퀴즈판'};
+const UN = EV.unit || '명', UC = EV.cnt || '명';
 const KEY = 'he-stage-' + (evk || 'base');
 
 const DEF = {
@@ -394,7 +395,7 @@ function ten(){
 function marble(){
   stop(); S.done.marble = 1;
   S.mb = S.mb || {names: '', cnt: 1, ex: true, won: []};
-  if(!S.mb.names && PRESET_NAMES) S.mb.names = PRESET_NAMES;
+  if(!S.mb.names && (PRESET_NAMES || EV.names)) S.mb.names = PRESET_NAMES || EV.names;
   save();
   const parse = t => t.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const a = l.split(/\t|\s*[|,]\s*|\s{2,}/).map(x => x.trim()).filter(Boolean); return a.length > 1 ? {g: a[0], n: a.slice(1).join(' ')} : {g: '', n: a[0]}; });
   const keyOf = p => p.g + '|' + p.n;
@@ -404,15 +405,15 @@ function marble(){
     cancelAnimationFrame(raf); head('🔮 구슬 룰렛');
     const all = parse(S.mb.names), left = pool();
     $('#main').innerHTML = `<div class="form">
-      <h3>참가자 이름 (한 줄에 한 명 · 「지점 이름」처럼 앞에 소속을 써도 됩니다)</h3>
+      <h3>${EV.head || '참가자 이름 (한 줄에 한 명 · 「지점 이름」처럼 앞에 소속을 써도 됩니다)'}</h3>
       <textarea id="mbN" style="height:34vh" placeholder="여기에 이름을 넣어 주세요. 엑셀에서 복사해 붙여 넣어도 됩니다.&#10;&#10;예)&#10;본점	홍길동&#10;본점	김철수&#10;새부천	이영희">${esc(S.mb.names)}</textarea>
-      <div class="g2"><div><h3>한 번에 뽑을 사람</h3><select id="mbC">${[1,2,3,5,10].map(n => `<option value="${n}"${n === S.mb.cnt ? ' selected' : ''}>${n}명 (먼저 빠져나온 순서)</option>`).join('')}</select></div>
-      <div><h3>당첨된 분</h3><label style="font-size:2.2vh;display:flex;gap:1vh;align-items:center;padding:1vh 0"><input type="checkbox" id="mbX" style="width:3vh;height:3vh"${S.mb.ex ? ' checked' : ''}> 다음 판에서 빼기</label></div></div>
-      <p id="mbInfo" style="font-size:2.2vh;margin-top:1vh">전체 ${all.length}명 · 이번 판 구슬 <b style="color:var(--gold)">${left.length}개</b></p>
+      <div class="g2"><div><h3>한 번에 뽑을 ${UN === '명' ? '사람' : UN}</h3><select id="mbC">${[1,2,3,5,10].map(n => `<option value="${n}"${n === S.mb.cnt ? ' selected' : ''}>${n}${UC} (먼저 빠져나온 순서)</option>`).join('')}</select></div>
+      <div><h3>${UN === '명' ? '당첨된 분' : '당첨 ' + UN}</h3><label style="font-size:2.2vh;display:flex;gap:1vh;align-items:center;padding:1vh 0"><input type="checkbox" id="mbX" style="width:3vh;height:3vh"${S.mb.ex ? ' checked' : ''}> 다음 판에서 빼기</label></div></div>
+      <p id="mbInfo" style="font-size:2.2vh;margin-top:1vh">전체 ${all.length}${UN} · 이번 판 구슬 <b style="color:var(--gold)">${left.length}개</b></p>
       ${S.mb.won.length ? `<h3>지금까지 당첨 (${S.mb.won.length}명)</h3><p style="font-size:2.2vh;color:var(--tx)">${S.mb.won.map((w, i) => `${i + 1}. ${esc((w.g ? w.g + ' ' : '') + w.n)}`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
       <div class="btns"><button class="btn" id="mbGo" type="button">🔮 구슬 굴리기 ▶</button>${S.mb.won.length ? '<button class="btn g" id="mbClr" type="button">당첨 기록 지우기</button>' : ''}</div></div>`;
     const take = () => { S.mb.names = $('#mbN').value.trim(); S.mb.cnt = +$('#mbC').value; S.mb.ex = $('#mbX').checked; save(); };
-    $('#mbN').oninput = $('#mbX').onchange = () => { take(); $('#mbInfo').innerHTML = `전체 ${parse(S.mb.names).length}명 · 이번 판 구슬 <b style="color:var(--gold)">${pool().length}개</b>`; };
+    $('#mbN').oninput = $('#mbX').onchange = () => { take(); $('#mbInfo').innerHTML = `전체 ${parse(S.mb.names).length}${UN} · 이번 판 구슬 <b style="color:var(--gold)">${pool().length}개</b>`; };
     $('#mbGo').onclick = () => { take(); const p = pool(); if(p.length < 2){ alert('구슬이 2개 이상 있어야 합니다.'); return; } run(p); };
     if(!S.mb.names) $('#mbN').focus();
     if($('#mbClr')) $('#mbClr').onclick = () => { if(confirm('당첨 기록을 지울까요? 당첨된 분도 다시 구슬에 들어갑니다.')){ S.mb.won = []; save(); setupView(); } };
@@ -536,7 +537,7 @@ function edit(){
   $('#fDef').onclick = () => { if(confirm('고친 문제를 지우고 처음 문제로 되돌릴까요?')){ S.q = {}; save(); edit(); } };
 }
 
-picsLoad().then(() => { bar(); S.ready ? lobby() : setup(); });
+picsLoad().then(() => { bar(); if(EV.marble){ document.getElementById('bar').style.display = 'none'; marble(); } else S.ready ? lobby() : setup(); });
 </script>
 </body>
 </html>
