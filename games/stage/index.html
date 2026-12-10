@@ -134,7 +134,7 @@ const PRESET_NAMES = '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const EVS = { kiba: {title: '2026 KIBA서울 송년의 밤', names: "1번 테이블\n2번 테이블\n3번 테이블\n4번 테이블\n5번 테이블\n6번 테이블\n7번 테이블\n8번 테이블\n9번 테이블\n10번 테이블\n11번 테이블\n12번 테이블\n13번 테이블\n14번 테이블\n15번 테이블\n16번 테이블\n17번 테이블\n18번 테이블\n19번 테이블\n20번 테이블\n21번 테이블\n22번 테이블\n23번 테이블\n24번 테이블\n25번 테이블\n26번 테이블\n27번 테이블\n28번 테이블\n29번 테이블\n30번 테이블", unit: '테이블', cnt: '개', head: '추첨할 테이블 (한 줄에 하나 · 빼고 싶은 테이블은 지우면 됩니다)', marble: 1}, dream: {title: '드림재무라이프 2026 해외여행 워크샵'} };
+const EVS = { kiba: {title: '2026 KIBA서울 송년의 밤', names: "1번 테이블\n2번 테이블\n3번 테이블\n4번 테이블\n5번 테이블\n6번 테이블\n7번 테이블\n8번 테이블\n9번 테이블\n10번 테이블\n11번 테이블\n12번 테이블\n13번 테이블\n14번 테이블\n15번 테이블\n16번 테이블\n17번 테이블\n18번 테이블\n19번 테이블\n20번 테이블\n21번 테이블\n22번 테이블\n23번 테이블\n24번 테이블\n25번 테이블\n26번 테이블\n27번 테이블\n28번 테이블\n29번 테이블\n30번 테이블", unit: '테이블', cnt: '개', head: '추첨할 테이블 (한 줄에 하나 · 빼고 싶은 테이블은 지우면 됩니다)', marble: 1, one: 1}, dream: {title: '드림재무라이프 2026 해외여행 워크샵'}, draw: {title: '구슬 추첨', head: '추첨할 이름 (한 줄에 한 명 · 최대 300명 · 「지점 이름」처럼 앞에 소속을 써도 됩니다)', marble: 1, max: 300} };
 const evk = new URLSearchParams(location.search).get('ev') || PRESET;
 const EV = EVS[evk] || {title: '힐링엔터테인먼트 화면 퀴즈판'};
 const UN = EV.unit || '명', UC = EV.cnt || '명';
@@ -407,23 +407,23 @@ function marble(){
     $('#main').innerHTML = `<div class="form">
       <h3>${EV.head || '참가자 이름 (한 줄에 한 명 · 「지점 이름」처럼 앞에 소속을 써도 됩니다)'}</h3>
       <textarea id="mbN" style="height:34vh" placeholder="여기에 이름을 넣어 주세요. 엑셀에서 복사해 붙여 넣어도 됩니다.&#10;&#10;예)&#10;본점	홍길동&#10;본점	김철수&#10;새부천	이영희">${esc(S.mb.names)}</textarea>
-      <div class="g2"><div><h3>한 번에 뽑을 ${UN === '명' ? '사람' : UN}</h3><select id="mbC">${[1,2,3,5,10].map(n => `<option value="${n}"${n === S.mb.cnt ? ' selected' : ''}>${n}${UC} (먼저 빠져나온 순서)</option>`).join('')}</select></div>
+      <div class="g2"><div><h3>한 번에 뽑을 ${UN === '명' ? '사람' : UN}</h3><select id="mbC">${(EV.one ? [1] : [1,2,3,5,10]).map(n => `<option value="${n}"${n === S.mb.cnt ? ' selected' : ''}>${n}${UC} (먼저 빠져나온 순서)</option>`).join('')}</select></div>
       <div><h3>${UN === '명' ? '당첨된 분' : '당첨 ' + UN}</h3><label style="font-size:2.2vh;display:flex;gap:1vh;align-items:center;padding:1vh 0"><input type="checkbox" id="mbX" style="width:3vh;height:3vh"${S.mb.ex ? ' checked' : ''}> 다음 판에서 빼기</label></div></div>
       <p id="mbInfo" style="font-size:2.2vh;margin-top:1vh">전체 ${all.length}${UN} · 이번 판 구슬 <b style="color:var(--gold)">${left.length}개</b></p>
       ${S.mb.won.length ? `<h3>지금까지 당첨 (${S.mb.won.length}명)</h3><p style="font-size:2.2vh;color:var(--tx)">${S.mb.won.map((w, i) => `${i + 1}. ${esc((w.g ? w.g + ' ' : '') + w.n)}`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
       <div class="btns"><button class="btn" id="mbGo" type="button">🔮 구슬 굴리기 ▶</button>${S.mb.won.length ? '<button class="btn g" id="mbClr" type="button">당첨 기록 지우기</button>' : ''}</div></div>`;
     const take = () => { S.mb.names = $('#mbN').value.trim(); S.mb.cnt = +$('#mbC').value; S.mb.ex = $('#mbX').checked; save(); };
     $('#mbN').oninput = $('#mbX').onchange = () => { take(); $('#mbInfo').innerHTML = `전체 ${parse(S.mb.names).length}${UN} · 이번 판 구슬 <b style="color:var(--gold)">${pool().length}개</b>`; };
-    $('#mbGo').onclick = () => { take(); const p = pool(); if(p.length < 2){ alert('구슬이 2개 이상 있어야 합니다.'); return; } run(p); };
+    $('#mbGo').onclick = () => { take(); const p = pool(); if(p.length < 2){ alert('구슬이 2개 이상 있어야 합니다.'); return; } const MX = EV.max || 300; if(p.length > MX){ alert(`구슬은 최대 ${MX}개까지입니다. 지금 ${p.length}개라 이름을 ${p.length - MX}개 줄여 주세요.`); return; } run(p); };
     if(!S.mb.names) $('#mbN').focus();
     if($('#mbClr')) $('#mbClr').onclick = () => { if(confirm('당첨 기록을 지울까요? 당첨된 분도 다시 구슬에 들어갑니다.')){ S.mb.won = []; save(); setupView(); } };
   }
   function run(people){
-    head(`🔮 구슬 룰렛 <small style="font-size:2.4vh;color:var(--dim)">${people.length}명 중 ${Math.min(S.mb.cnt, people.length - 1)}명</small>`);
+    head(`🔮 구슬 룰렛 <small style="font-size:2.4vh;color:var(--dim)">${people.length}명 중 ${EV.one ? 1 : Math.min(S.mb.cnt, people.length - 1)}명</small>`);
     $('#main').innerHTML = `<div class="mbw"><canvas id="mbc"></canvas><div class="mbs"><h4>🏁 앞서는 구슬</h4><ol id="mbL"></ol><h4 id="mbWh" hidden>🎉 당첨</h4><ol id="mbW" class="won"></ol></div><div class="mbo" id="mbO" hidden></div></div>`;
     const cv = $('#mbc'), ctx = cv.getContext('2d'), box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     const W = box.width, H = box.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const need = Math.min(S.mb.cnt, people.length - 1), n = people.length;
+    const need = EV.one ? 1 : Math.min(S.mb.cnt, people.length - 1), n = people.length;
     /* 긴 코스(마블 룰렛 형식): 화면은 앞선 구슬을 따라 내려간다 */
     const MW = W * .07, CW = W - MW, U = CW / 100;
     const r = n <= 40 ? U * 2.5 : n <= 120 ? U * 1.8 : U * 1.3;
@@ -493,7 +493,7 @@ function marble(){
         rots.forEach(o => { if(Math.abs(o.y - m.y) < o.L + r){ const cx = Math.cos(o.a) * o.L, cy = Math.sin(o.a) * o.L; hitSeg(m, o.x - cx, o.y - cy, o.x + cx, o.y + cy, (px, py) => [-o.w * (py - o.y), o.w * (px - o.x)]); } });
       }
     }
-    const short = s => { const m = /^(\d+)번/.exec(s); return m ? m[1] : s.slice(0, 3); };
+    const short = p => { const m = /^(\d+)번/.exec(p.g) || /^(\d+)번/.exec(p.n); return m ? m[1] : p.n.slice(0, 3); };
     function draw(){
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CW, H);
@@ -517,9 +517,9 @@ function marble(){
       fall.forEach(m => { if(!vis(m.y, m.y)) return; ctx.shadowColor = '#ffe27a'; ctx.shadowBlur = 30; ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(m.x, m.y, r * 1.25, 0, 7); ctx.fill(); ctx.shadowBlur = 0; });
       for(const m of ms.concat(fall)){ if(!vis(m.y, m.y)) continue; const g = ctx.createRadialGradient(m.x - r * .35, m.y - r * .35, r * .1, m.x, m.y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, m.c); g.addColorStop(1, m.c + 'aa');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, 7); ctx.fill();
-        if(r * camZ >= 9){ ctx.font = `800 ${r * .8}px 'Malgun Gothic',sans-serif`; ctx.fillStyle = '#111'; ctx.fillText(short(m.p.n), m.x, m.y + r * .05); } }
+        if(r * camZ >= 9){ ctx.font = `800 ${r * .8}px 'Malgun Gothic',sans-serif`; ctx.fillStyle = '#111'; ctx.fillText(short(m.p), m.x, m.y + r * .05); } }
       ctx.font = `800 ${Math.max(12 / camZ, U * 1.3)}px 'Malgun Gothic',sans-serif`; ctx.lineWidth = 3 / camZ; ctx.strokeStyle = '#000';
-      for(const m of ms.concat(fall)){ if(!vis(m.y, m.y) || (n > 12 && !lead5.has(m) && !fall.includes(m))) continue; const t = m.p.n, ty = m.y + r + U * 1.4; ctx.strokeText(t, m.x, ty); ctx.fillStyle = m.c; ctx.fillText(t, m.x, ty); }
+      for(const m of ms.concat(fall)){ if(!vis(m.y, m.y) || (n > 12 && !lead5.has(m) && !fall.includes(m))) continue; const t = (m.p.g ? m.p.g + ' ' : '') + m.p.n, ty = m.y + r + U * 1.4; ctx.strokeText(t, m.x, ty); ctx.fillStyle = m.c; ctx.fillText(t, m.x, ty); }
       ctx.restore();
       /* 미니맵 */
       const sc = (H - 20) / (WH + U * 6), mx = CW + 8, mw = MW - 12;
