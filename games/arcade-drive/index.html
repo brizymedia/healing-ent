@@ -436,7 +436,7 @@ const GAMES = {
   stop:   {e:'🎯', name:'딱 멈춰!',    dur:30, pdur:7, desc:'움직이는 막대를 가운데에 멈추기 (3번)', unit:'점'},
   mug:    {e:'🌸', name:'무궁화 꽃이 피었습니다', dur:35, pdur:10, desc:'술래가 뒤돌면 마구 눌러 앞으로! 돌아보면 얼음!', unit:'걸음'},
   mole:   {e:'🐹', name:'두더지 잡기', dur:30, pdur:7, desc:'두더지 1점 · 금두더지 3점 · 폭탄은 −2점', unit:'점'},
-  catch:  {e:'🔮', name:'구슬 받기', dur:30, pdur:7, desc:'떨어지는 구슬을 바구니로 받기! 금구슬 3점 · 폭탄은 −2점', unit:'점'},
+  catch:  {e:'🔮', name:'구슬 받기', dur:30, pdur:7, desc:'떨어지는 구슬을 바구니로 받기! 1점·2점·3점 구슬 · 폭탄은 −2점', unit:'점'},
   shout:  {e:'📣', name:'함성 데시벨', dur:12, pdur:4, desc:'휴대폰에 대고 크게 소리 질러! 크고 길수록 점수가 올라가요', unit:'점'},
   num:    {e:'🔢', name:'숫자 순서 누르기', dur:30, pdur:7, desc:'1부터 차례대로 빨리 누르기', unit:'개'},
   race:   {e:'🏃', name:'왕복 달리기', dur:55, pdur:12, desc:'우리 동물이 깃발 찍고 돌아오기! 누를수록 빨라져요', unit:'번'},
@@ -1054,7 +1054,8 @@ function player(room){
   function startGame(kind, dur, round, seed, prac){
     playing = true;
     const A = $('#arena'); A.hidden = false; buzz(50);
-    const g = GAMES[kind], maxTry = prac ? 1 : 3;
+    const tr = kind === 'react' && state && +state.tries || 3, maxTry = prac ? 1 : tr, g = Object.assign({}, GAMES[kind]);
+    g.desc = g.desc.replace(/\d+초 동안/, dur + '초 동안'); if(kind === 'react') g.desc = g.desc.replace('3번', tr + '번');
     let score = 0, lastSent = -1, alive = true, micP = null;
     if(kind === 'shout' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){ try{ micP = navigator.mediaDevices.getUserMedia(MIC).catch(() => null); }catch(e){ micP = null; } }
     const send = fin => { if(!client) return; if(score === lastSent && !fin) return; lastSent = score; client.publish(base + 'p', JSON.stringify({t: 'sc', pid: me.pid, r: round, s: Math.round(score), f: !!fin}), {qos: fin ? 1 : 0}); };
@@ -1118,7 +1119,7 @@ function player(room){
           if(!alive) return;
           if(tries >= maxTry){ st = 'done'; box.className = 'react info'; box.innerHTML = `완료!<small>합계 ${Math.round(score)}점</small>`; return; }
           st = 'wait'; box.className = 'react wait'; box.innerHTML = `기다리세요…<small>초록색이 되면 바로 누르기 (${tries + 1}/${maxTry})</small>`;
-          tmr = setTimeout(() => { st = 'go'; goAt = performance.now(); box.className = 'react go'; box.innerHTML = '지금!'; buzz(40); }, 1200 + Math.random() * 2300);
+          tmr = setTimeout(() => { st = 'go'; goAt = performance.now(); box.className = 'react go'; box.innerHTML = '지금!'; buzz(40); }, maxTry > 3 ? 1000 + Math.random() * 1800 : 1200 + Math.random() * 2300);
         };
         box.addEventListener('pointerdown', e => {
           e.preventDefault(); if(!alive) return;
@@ -1223,8 +1224,8 @@ function player(room){
           const W = fld.clientWidth, Hh = fld.clientHeight, el = (now - t0) / 1000, by = Hh - 78;
           acc += dt;
           if(acc >= Math.max(.28, .55 - el * .012)){
-            acc = 0; const x = Math.random(), pick = x < .12 ? ['🟡', 3] : x < .27 ? ['💣', -2] : [['🔵', '🟢', '🟣', '🔴'][Math.floor(Math.random() * 4)], 1];
-            const d = document.createElement('div'); d.className = 'marble'; d.textContent = pick[0]; fld.appendChild(d);
+            acc = 0; const x = Math.random(), pick = x < .16 ? ['#FFC21A', 3] : x < .42 ? ['#FF6FA8', 2] : x < .56 ? ['💣', -2] : ['#4DA3FF', 1];
+            const d = document.createElement('div'); d.className = 'marble'; if(pick[1] < 0) d.textContent = pick[0]; else d.innerHTML = `<b style="display:block;width:44px;height:44px;border-radius:50%;font:900 25px/44px sans-serif;color:${pick[1] === 3 ? '#4a2c00' : '#fff'};background:radial-gradient(circle at 32% 26%,#fff 0 9%,${pick[0]} 34%);box-shadow:inset -4px -5px 8px #0004">${pick[1]}</b>`; fld.appendChild(d);
             items.push({d, val: pick[1], x: .08 + Math.random() * .84, y: -46, v: Hh * (.42 + Math.random() * .25 + el * .012)});
           }
           for(let i = items.length - 1; i >= 0; i--){
