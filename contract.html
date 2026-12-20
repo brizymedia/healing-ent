@@ -117,6 +117,14 @@
   #paper table.items td{ border-bottom:1px solid #E5E1D8;padding:1.5mm 1.8mm;vertical-align:top; }
   #paper .r{ text-align:right;white-space:nowrap; } #paper .c{ text-align:center; }
   #paper .sum td{ border-bottom:none;padding:.9mm 1.8mm;font-size:9pt; }
+  /* 견적서와 같은 칸 · 색 (대표님 견적서 양식) */
+  #paper table.items6{ border:1.2pt solid #000; -webkit-print-color-adjust:exact;print-color-adjust:exact; }
+  #paper table.items6 th{ background:#2E75B6;color:#fff;text-align:center;border:.5pt solid #000; }
+  #paper table.items6 tbody td{ background:#FBE5D6;border:.5pt solid #000;vertical-align:middle; }
+  #paper table.items6 tbody td.q-cat{ background:#DEEBF7; }
+  #paper table.items6 .sum td{ border:.5pt solid #000; }
+  #paper table.items6 .sum .disc6 td{ background:#00B0F0;color:#FFFF00;font-weight:800; }
+  #paper table.items6 .sum .tot td{ background:#00B0F0;border:.5pt solid #000; }
   #paper .sum .tot td{ font-weight:800;font-size:10.5pt;border-top:2px solid #111;padding-top:1.6mm; }
   #paper .amount-box{ border:1.5px solid #111;padding:2.5mm 3mm;margin:2mm 0 3mm;font-weight:800;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;background:#FFFBF2; }
   #paper .amount-box small{ font-weight:600;color:#555;font-size:8.5pt; }
@@ -310,7 +318,7 @@
       <button class="btn btn-ghost btn-sm" id="btn-add-item"><iconify-icon icon="solar:add-circle-bold"></iconify-icon> 항목 추가</button>
       <div class="row2">
         <div><label class="f">할인 (원)</label><input class="in" data-k="m.disc" inputmode="numeric" placeholder="0"></div>
-        <div><label class="f">계약금 비율 (%)</label><input class="in" data-k="m.depPct" inputmode="numeric" placeholder="30"></div>
+        <div><label class="f">계약금 비율 (%)</label><input class="in" data-k="m.depPct" inputmode="numeric" placeholder="10"></div>
       </div>
       <div><label class="f">부가세</label>
         <select class="in" data-k="m.vat">
@@ -450,7 +458,6 @@
    (이 주소는 고객에게 보내는 링크의 &s= 에도 어차피 들어간다. 비밀이 아니다) */
 const 서버주소_기본 = 'https://script.google.com/macros/s/AKfycbwm8qkj9FgIwX3NOJiLdkTwJp8F8ncf1UwRqn-XJMg2HYXIOYBuZjleIiUt_J2DvL1O/exec';
 const 회사_수신_이메일 = 'leehh2153@gmail.com';   // 서버 없을 때 서명본 메일 폴백(FormSubmit)
-const STAMP_SRC = 'assets/img/stamp-healing.png';  // 대표님 인감(투명 PNG)을 이 이름으로 넣으면 찍힌다. 없으면 「(인)」
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const LS = window.localStorage;
@@ -488,7 +495,7 @@ const DEF = () => ({
   cl:{ org:'', name:'', tel:'', email:'', addr:'' },
   ev:{ title:'', date:'', place:'', people:'', scope:'' },
   items:[],
-  m:{ disc:0, depPct:30, vat:'별도', depDue:'계약 체결일로부터 3일 이내', balDue:'행사 종료일로부터 7일 이내' },
+  m:{ disc:0, depPct:10, vat:'별도', depDue:'계약 체결일로부터 3일 이내', balDue:'행사 종료일로부터 7일 이내' },
   cancel: CANCEL_DEF.service.map(r => r.slice()),
   sp:'', photo:true,
 });
@@ -535,7 +542,7 @@ function 서버안내(){
 /* ── 상태 인코딩 ── */
 const b64u = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u = (s) => { let t=String(s).replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; return decodeURIComponent(escape(atob(t))); };
-function packState(){ const s=JSON.parse(JSON.stringify(C)); delete s.api; return b64u(JSON.stringify(s)); }
+function packState(){ const s=JSON.parse(JSON.stringify(C)); delete s.api; delete s.seal; return b64u(JSON.stringify(s)); }   // 도장은 주소에 싣지 않는다
 function unpackState(str){ try{ const s=JSON.parse(unb64u(str)); C=Object.assign(DEF(), s); C.co=Object.assign(DEF().co, s.co||{}); C.cl=Object.assign(DEF().cl, s.cl||{}); C.ev=Object.assign(DEF().ev, s.ev||{}); C.m=Object.assign(DEF().m, s.m||{}); if(!s.co) loadCo(); /* 견적서에서 넘어온 상태엔 회사정보가 없으므로 저장값 적용 */ return true; }catch(e){ return false; } }
 
 /* ── 금액 ── */
@@ -589,11 +596,16 @@ const fmtDate = (s) => { if(!s) return '-'; const m=String(s).match(/^(\d{4})-(\
 const fmtTs = (iso, sec) => { const d=new Date(iso); if(isNaN(d)) return esc(iso);   /* 항상 한국 시간으로 표기 */
   try{ const s=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d); return sec ? s : s.slice(0,16); }
   catch(e){ return esc(iso).replace('T',' ').slice(0, sec?19:16); } };
-let stampOK = null;   // null=미확인, true=이미지 있음, false=없음
 
+/* 도장은 홈페이지 파일에 두지 않는다(누구나 받을 수 있으므로). 관리자 화면에서 넣은 도장은 그 컴퓨터에만 있고,
+   고객 서명 링크를 만들 때 계약 내용(C.seal)에 실려 서버에만 저장된다. 링크 주소(#c=)에는 싣지 않는다. */
+const 도장키 = 'healing-seal';
+function 내도장(){ try{ return LS.getItem(도장키) || ''; }catch(e){ return ''; } }
+function sealSrc(){ return C.seal || (MODE==='admin' || MODE==='preview' ? 내도장() : '') || ''; }
 function sealHTML(){
-  if(stampOK===false) return `<div class="seal-none">(인)</div>`;
-  return `<img class="seal" src="${STAMP_SRC}" alt="직인">`;
+  const s = sealSrc();
+  if(!s) return `<div class="seal-none">(인)</div>`;
+  return `<img class="seal" src="${s}" alt="직인">`;
 }
 
 const coFull = () => esc(C.co.name) + (C.co.brand && C.co.brand!==C.co.name ? ' (' + esc(C.co.brand) + ')' : '');
@@ -604,6 +616,16 @@ function render(){
     const q = esc(it.qty)+esc(it.unit||'')+((num(it.days)||1)>1?' × '+esc(it.days)+'일':'');
     return `<tr><td class="c" style="color:#888;">${i+1}</td><td><b>${or(it.name,'(항목명 없음)')}</b>${it.spec?`<br><span style="font-size:8.5pt;color:#666;">${esc(it.spec)}</span>`:''}</td><td class="c">${q}</td><td class="r">${(it.price==null||it.price==='')?'협의':won(num(it.price))}</td><td class="r">${amt}</td></tr>`;
   }).join('') || `<tr><td colspan="5" class="c" style="color:#999;padding:4mm;">계약 항목이 없습니다</td></tr>`;
+
+  /* 행사 대행 계약서의 항목표는 견적서와 같은 칸: 구분 · 항목 · 내용 · 단가 · 수량 · 합계 (2026-12-08 대표님 양식) */
+  const 구분 = C.items.map(it => it.cat || '추가 항목');
+  const rows6 = C.items.map((it,i)=>{
+    const 협의 = (it.price==null||it.price==='');
+    let 칸='';
+    if(i===0 || 구분[i]!==구분[i-1]){ let n=1; while(i+n<C.items.length && 구분[i+n]===구분[i]) n++; 칸=`<td class="c q-cat" rowspan="${n}">${esc(구분[i])}</td>`; }
+    const q = esc(it.qty)+esc(it.unit||'')+((num(it.days)||1)>1?' × '+esc(it.days)+'일':'');
+    return `<tr>${칸}<td class="c"><b>${or(it.name,'(항목명 없음)')}</b></td><td class="c" style="font-size:8.5pt;">${esc(it.spec||'')}</td><td class="r">${협의?'협의':won(num(it.price))}</td><td class="c">${q}</td><td class="r"><b>${협의?'협의':won(num(it.qty)*num(it.days||1)*num(it.price))}</b></td></tr>`;
+  }).join('') || `<tr><td colspan="6" class="c" style="color:#999;padding:4mm;">계약 항목이 없습니다</td></tr>`;
 
   const cancelRows = (C.cancel||[]).filter(r=>r[0]||r[1]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
   const signedBlock = SIGNED
@@ -631,15 +653,15 @@ function render(){
     </table>
 
     <h2>제3조 (계약 항목 및 계약금액)</h2>
-    <table class="items">
-      <thead><tr><th class="c" style="width:7%">No</th><th>항목 · 규격</th><th class="c" style="width:16%">수량</th><th class="r" style="width:16%">단가</th><th class="r" style="width:18%">금액</th></tr></thead>
-      <tbody>${rows}</tbody>
+    <table class="items items6">
+      <thead><tr><th class="c" style="width:13%">구분</th><th class="c" style="width:19%">항목</th><th class="c">내용</th><th class="r" style="width:14%">단가</th><th class="c" style="width:10%">수량</th><th class="r" style="width:15%">합계</th></tr></thead>
+      <tbody>${rows6}</tbody>
       <tfoot class="sum">
-        ${t.disc?`<tr><td colspan="4" class="r">항목 합계</td><td class="r">${won(t.supply)}</td></tr>
-        <tr><td colspan="4" class="r">할인</td><td class="r">- ${won(t.disc)}</td></tr>`:''}
-        <tr><td colspan="4" class="r">공급가액</td><td class="r">${won(t.공급)}</td></tr>
-        <tr><td colspan="4" class="r">부가세 (10%)</td><td class="r">${won(t.vat)}</td></tr>
-        <tr class="tot"><td colspan="4" class="r">계약금액 (부가세 포함)</td><td class="r">${won(t.total)}</td></tr>
+        <tr><td colspan="5" class="r">소계 합계</td><td class="r">${won(t.supply)}</td></tr>
+        ${t.disc?`<tr class="disc6"><td colspan="5" class="r">특별 할인가 (부가세 별도)</td><td class="r">${won(t.base)}</td></tr>`:''}
+        <tr><td colspan="5" class="r">공급가액</td><td class="r">${won(t.공급)}</td></tr>
+        <tr><td colspan="5" class="r">부가세 (10%)</td><td class="r">${won(t.vat)}</td></tr>
+        <tr class="tot"><td colspan="5" class="r">계약금액 (부가세 포함)</td><td class="r">${won(t.total)}</td></tr>
       </tfoot>
     </table>
     <div class="amount-box"><span>계약금액 : 금 ${한글금액(t.total)}원정 (₩${Math.round(t.total).toLocaleString('ko-KR')})</span><small>${t.별도?`부가세 별도 기준 — 공급가액 ${won(t.공급)} + 부가세 ${won(t.vat)}`:`부가세 포함 — 항목 금액에 부가세 ${won(t.vat)}이 들어 있다`}${t.tbd?` · 협의 항목 ${t.tbd}건은 별도 정산`:''}</small></div>
@@ -716,7 +738,7 @@ function render(){
       </div>
       <div class="party">
         <span class="role">을 (수급자)</span>
-        ${stampOK?'<span class="stamp-flag ok">날인 완료</span>':''}
+        ${sealSrc()?'<span class="stamp-flag ok">날인 완료</span>':''}
         <div class="line"><span>상호</span><b>${coFull()}</b></div>
         <div class="line"><span>대표자</span><span>${or(C.co.rep)}</span></div>
         <div class="line"><span>사업자번호</span><span>${or(C.co.biz)}${C.co.corp?` <span style="color:#777;">· 법인 ${esc(C.co.corp)}</span>`:''}</span></div>
@@ -746,7 +768,7 @@ function renderCast(t, rows, cancelRows, signedBlock){
   const 우리칸 = `
       <div class="party">
         <span class="role">갑 (섭외자)</span>
-        ${stampOK?'<span class="stamp-flag ok">날인 완료</span>':''}
+        ${sealSrc()?'<span class="stamp-flag ok">날인 완료</span>':''}
         <div class="line"><span>상호</span><b>${coFull()}</b></div>
         <div class="line"><span>대표자</span><span>${or(C.co.rep)}</span></div>
         <div class="line"><span>사업자번호</span><span>${or(C.co.biz)}${C.co.corp?` <span style="color:#777;">· 법인 ${esc(C.co.corp)}</span>`:''}</span></div>
@@ -1047,6 +1069,7 @@ $('#btn-share')?.addEventListener('click', async ()=>{
   try{
     const dep = deployId(apiURL());
     if(apiURL()){
+      const 도장그림 = 내도장(); if(도장그림) C.seal = 도장그림; else delete C.seal;   // 서버에만 저장되는 계약 내용에 도장을 싣는다
       const j = await apiPost({ action:'store', contract: JSON.parse(canonical()), hash: await docHash() });
       DOC_ID=j.id; url = customerBase()+'?c='+encodeURIComponent(j.id)+(dep?'&s='+dep:'');
       note='짧은 링크입니다. 고객이 서명하면 PDF가 자동 생성되어 양측 이메일로 발송되고 대장에 기록됩니다.';
@@ -1096,9 +1119,7 @@ function sigDataURL(){
 }
 
 /* ── 도장 이미지를 data URI로 (PDF 생성 시 서버가 원격 이미지를 못 가져올 수 있어 인라인) ── */
-async function stampDataURL(){
-  return new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); res(c.toDataURL('image/png')); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=STAMP_SRC+'?v=1'; });
-}
+async function stampDataURL(){ return sealSrc() || null; }   // 도장은 이미 data URI 로 들고 있다
 function paperHTMLForPDF(stampURI){
   const css = [...document.styleSheets].map(ss=>{ try{ return [...ss.cssRules].map(r=>r.cssText).join('\n'); }catch(e){ return ''; } }).join('\n');
   let html = $('#paper').outerHTML;
@@ -1184,8 +1205,6 @@ async function init(){
   const shortId = q.get('c');
   const hashCode = location.hash.startsWith('#c=') ? location.hash.slice(3) : '';
 
-  // 도장 존재 확인
-  await new Promise(res=>{ const im=new Image(); im.onload=()=>{stampOK=true;res();}; im.onerror=()=>{stampOK=false;res();}; im.src=STAMP_SRC; });
 
   // 링크에 실린 배포 ID(&s=)로 서버 주소 복원 — 고객 기기에는 설정이 없으므로
   if(q.get('s') && !isAdmin) C.api = apiFromDeploy(q.get('s'));

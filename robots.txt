@@ -7,4 +7,22 @@ Disallow: /upload.html
 Disallow: /schedule.html
 Disallow: /office.html
 
+# AI 검색 · 요약 로봇 이름을 적어 허용 (챗GPT · 퍼플렉시티 · 클로드 · 제미나이 · 네이버 · 빙 · 다음)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Google-Extended
+User-agent: Yeti
+User-agent: Bingbot
+User-agent: Daum
+Allow: /
+Disallow: /contract.html
+Disallow: /statement.html
+Disallow: /upload.html
+Disallow: /schedule.html
+Disallow: /office.html
+
 Sitemap: https://www.healingenter.co.kr/sitemap.xml

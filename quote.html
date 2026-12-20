@@ -338,6 +338,40 @@
     }
     .print-only{ display:none; }
 
+    /* ── 인쇄 · PDF 견적서 = 대표님 견적서 양식(make_quote.py)과 같은 칸 · 색 (2026-12-08) ──
+       화면에서는 숨기고, 인쇄할 때만 위 화면용 견적서 대신 나간다. */
+    .pdoc{ display:none; }
+    @media print{
+      body:not(.cust) #doc{ display:none!important; }
+      body:not(.cust) .pdoc{ display:block!important; }
+    }
+    .pdoc{ font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;color:#000;background:#fff;
+           -webkit-print-color-adjust:exact;print-color-adjust:exact; }
+    .pdoc table{ width:100%;border-collapse:collapse;table-layout:fixed;border:1.6pt solid #000; }
+    .pdoc td{ border:.6pt solid #000;padding:1.2mm 1.4mm;font-size:8pt;text-align:center;vertical-align:middle;line-height:1.35;word-break:keep-all; }
+    .pdoc .t-title{ font-size:30pt;font-weight:900;letter-spacing:.35em;padding:3mm 0 3mm .35em;position:relative; }
+    .pdoc .t-logo{ position:absolute;right:4mm;top:50%;transform:translateY(-50%);height:9mm; }
+    .pdoc .gap td{ height:3mm;padding:0; }
+    .pdoc .g{ background:#EEEEEE;font-weight:700; }
+    .pdoc .g10{ background:#EEEEEE;font-weight:700;font-size:9.5pt; }
+    .pdoc .seal-box{ position:relative; }
+    .pdoc .seal{ position:absolute;right:1mm;top:50%;transform:translateY(-50%);height:11mm;mix-blend-mode:multiply; }
+    .pdoc .b{ font-weight:700; }
+    .pdoc .r{ text-align:right; }
+    .pdoc .red{ color:#FF0000;font-size:11pt;font-weight:800; }
+    .pdoc .hd td{ background:#2E75B6;color:#fff;font-size:11pt;font-weight:700;padding:1.6mm 1mm; }
+    .pdoc .it td{ background:#FBE5D6;font-size:10.5pt;padding:2.2mm 1.4mm; }
+    .pdoc .it td.cat{ background:#DEEBF7;font-size:7.5pt;padding-left:.6mm;padding-right:.6mm;letter-spacing:-.02em; }
+    .pdoc .it td.amt{ font-weight:700;text-align:right; }
+    .pdoc .it td.pr{ text-align:right; }
+    .pdoc .sm td{ font-size:10.5pt;font-weight:700;padding:1.2mm 1.6mm; }
+    .pdoc .tot td{ background:#00B0F0; }
+    .pdoc .disc td{ background:#00B0F0;color:#FFFF00; }
+    .pdoc .pay-h td{ background:#E2EFDA;font-size:10.5pt;font-weight:700; }
+    .pdoc .pay td{ background:#FFC000;font-size:10.5pt;font-weight:700; }
+    .pdoc .note td{ text-align:left;font-size:9.5pt;padding:1.2mm 2.5mm; }
+    .pdoc .it, .pdoc tr{ break-inside:avoid; }
+
     /* 손님 화면 — 못 고치는 칸은 글자만 보이게 (테두리 · 커서 없이) */
     .q-table input.locked{ background:transparent;border-color:transparent;cursor:default;color:#d4d4d8; }
     .q-table input.locked:focus{ border-color:transparent;box-shadow:none; }
@@ -460,6 +494,32 @@
           </button>
         </div>
       </div>
+
+      <!-- 도장 · 계좌 — 홈페이지 파일에는 넣지 않고, 이 컴퓨터(브라우저)에만 저장한다. 계약서 화면과 같이 쓴다 -->
+      <div style="margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(255,138,30,.2);">
+        <div style="font-size:.85rem;font-weight:800;color:#FFC98F;margin-bottom:.35rem;">도장 · 입금 계좌 (이 컴퓨터에만 저장)</div>
+        <div style="font-size:.78rem;color:#a1a1aa;line-height:1.7;margin-bottom:.6rem;">
+          홈페이지에는 올라가지 않습니다. 여기 넣은 도장과 계좌가 인쇄 · PDF 견적서와 계약서에 들어갑니다.
+        </div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;">
+          <label class="btn-ghost" style="padding:.6rem 1rem;font-size:.85rem;cursor:pointer;">
+            도장 그림 고르기<input type="file" id="seal-file" accept="image/png,image/*" hidden>
+          </label>
+          <img id="seal-view" alt="" style="height:2.6rem;display:none;background:#fff;border-radius:.3rem;padding:.15rem;">
+          <button type="button" class="btn-ghost" id="seal-del" style="padding:.6rem 1rem;font-size:.8rem;">도장 지우기</button>
+        </div>
+        <input type="text" id="bank-in" placeholder="입금 계좌 (예: 농협 000-0000-0000-00 예금주)"
+               style="width:100%;margin-top:.6rem;padding:.65rem .8rem;border-radius:.6rem;
+                      border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3);color:#fff;font-size:.85rem;">
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08);">
+        <div style="font-size:.85rem;font-weight:800;color:#FFC98F;margin-bottom:.35rem;">문의 버튼 누른 수</div>
+        <div style="font-size:.78rem;color:#a1a1aa;line-height:1.7;margin-bottom:.6rem;">
+          홈페이지에서 전화 · 카톡 · 톡톡 · 문의 · 견적 버튼을 누른 횟수입니다. 누가 눌렀는지는 남기지 않습니다.
+        </div>
+        <button type="button" class="btn-ghost" id="hits-btn" style="padding:.5rem 1rem;font-size:.8rem;">누른 수 보기</button>
+        <div id="hits-view" style="margin-top:.6rem;font-size:.8rem;color:#e4e4e7;"></div>
+      </div>
     </div>
 
     <section class="glass card no-print" style="margin-bottom:1.25rem;">
@@ -580,6 +640,9 @@
         </div>
       </div>
     </section>
+
+    <!-- 인쇄 · PDF 로 나가는 견적서 (대표님 견적서 양식). 내용은 대표양식() 이 채운다 -->
+    <section class="pdoc" id="pdoc" aria-hidden="true"></section>
 
     <div class="toolbar no-print">
       <button type="button" class="btn-ghost" id="add-row" style="padding:.85rem 1.5rem;font-size:.9rem;">
@@ -797,6 +860,12 @@ async function 서버접수(정보) {
 }
 
 async function sendForm(payload, mailSubject, mailBody, doneMsg) {
+  /* 문의 버튼 누른 수 — 숫자만 센다 (개인정보는 보내지 않음). 관리자 · 내 컴퓨터 시험은 세지 않는다 */
+  try {
+    if (!IS_ADMIN && !/^(localhost|127\.)/.test(location.hostname) && navigator.sendBeacon)
+      navigator.sendBeacon('https://script.google.com/macros/s/AKfycbwm8qkj9FgIwX3NOJiLdkTwJp8F8ncf1UwRqn-XJMg2HYXIOYBuZjleIiUt_J2DvL1O/exec',
+        new Blob([JSON.stringify({ action: 'hit', k: '견적문의보내기', p: location.pathname })], { type: 'text/plain;charset=utf-8' }));
+  } catch (e) {}
   const btn = document.getElementById(BTN_ID);
   const old = btn.innerHTML;
   btn.disabled = true;
@@ -1363,8 +1432,164 @@ function toast(msg) {
   t._t = setTimeout(() => t.classList.remove('on'), 2600);
 }
 
+/* ── 문의 버튼 누른 수 보기 (대표 암호로 계약 서버에서 가져온다) ── */
+(function () {
+  const b = document.getElementById('hits-btn'), box = document.getElementById('hits-view');
+  if (!b) return;
+  const 종류 = ['방문', '전화', '카카오톡', '네이버톡톡', '문의하기', '자동견적', '견적문의보내기', '문의폼보내기'];
+  const 위쪽 = (v, 날들, 키) => { const o = {}; 날들.slice(-30).forEach(d => { const m = (v[d] || {})[키] || {}; Object.keys(m).forEach(p => { o[p] = (o[p] || 0) + (+m[p] || 0); }); });
+    return Object.keys(o).sort((a, b) => o[b] - o[a]).slice(0, 5).map(p => `<tr><td style="word-break:break-all">${p.replace(/[<>&"]/g, '')}</td><td style="text-align:right">${o[p]}</td></tr>`).join(''); };
+  b.addEventListener('click', async () => {
+    let pw = ''; try { pw = localStorage.getItem('healing-quote-box-pw') || ''; } catch (e) {}
+    box.textContent = '불러오는 중…';
+    try {
+      const r = await fetch('https://script.google.com/macros/s/AKfycbwm8qkj9FgIwX3NOJiLdkTwJp8F8ncf1UwRqn-XJMg2HYXIOYBuZjleIiUt_J2DvL1O/exec',
+        { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'hits', pw }) });
+      const j = await r.json();
+      if (!j.ok) { box.textContent = /action/.test(j.error || '') ? '계약 서버를 새 판으로 배포해야 볼 수 있습니다.' : (j.error || '불러오지 못했습니다'); return; }
+      const v = j.누른수 || {}, 날들 = Object.keys(v).sort();
+      const 합 = (n) => { const o = {}; 날들.slice(-n).forEach(d => 종류.forEach(k => { o[k] = (o[k] || 0) + (+v[d][k] || 0); })); return o; };
+      const 오늘 = 합(1), 칠 = 합(7), 삼십 = 합(30);
+      box.innerHTML = '<table style="width:100%;border-collapse:collapse;"><tr style="color:#a1a1aa;"><td>버튼</td><td style="text-align:right">최근 기록일</td><td style="text-align:right">7일</td><td style="text-align:right">30일</td></tr>'
+        + 종류.map(k => `<tr><td>${k}</td><td style="text-align:right">${오늘[k] || 0}</td><td style="text-align:right">${칠[k] || 0}</td><td style="text-align:right">${삼십[k] || 0}</td></tr>`).join('')
+        + '</table>' + (날들.length ? '' : '<div style="color:#a1a1aa;margin-top:.4rem;">아직 기록이 없습니다.</div>')
+        + (날들.length ? '<div style="color:#a1a1aa;margin-top:.6rem;">많이 본 쪽 (30일)</div><table style="width:100%;border-collapse:collapse;">' + 위쪽(v, 날들, '_방문쪽') + '</table>'
+          + '<div style="color:#a1a1aa;margin-top:.6rem;">문의 버튼을 누른 쪽 (30일)</div><table style="width:100%;border-collapse:collapse;">' + 위쪽(v, 날들, '_쪽') + '</table>' : '');
+    } catch (e) { box.textContent = '연결이 안 됩니다 — 잠시 뒤 다시 해 주세요.'; }
+  });
+})();
+
+/* ── 도장 · 입금 계좌: 이 브라우저에만 둔다 (홈페이지 파일에는 없음). 계약서 화면(contract.html)과 같이 쓴다 ── */
+const 도장키 = 'healing-seal';
+const 회사정보키 = 'kg_contract_co';          // 계약서 화면이 쓰는 회사 정보 — 입금 계좌(co.bank)를 같이 쓴다
+function 도장() { try { return localStorage.getItem(도장키) || ''; } catch (e) { return ''; } }
+function 입금계좌() {
+  try { const s = JSON.parse(localStorage.getItem(회사정보키) || 'null'); return (s && s.co && s.co.bank) || ''; }
+  catch (e) { return ''; }
+}
+function 입금계좌쓰기(v) {
+  try {
+    const s = JSON.parse(localStorage.getItem(회사정보키) || 'null') || { co: {} };
+    s.co = s.co || {}; s.co.bank = v;
+    localStorage.setItem(회사정보키, JSON.stringify(s));
+  } catch (e) {}
+}
+function 도장보이기() {
+  const v = $('#seal-view'); if (!v) return;
+  const d = 도장(); v.src = d; v.style.display = d ? 'inline-block' : 'none';
+}
+/* 도장 그림은 작게 줄여 저장한다 (계약서 링크에 실릴 때 가볍게) */
+$('#seal-file')?.addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 240 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      try { localStorage.setItem(도장키, c.toDataURL('image/png')); toast('도장을 이 컴퓨터에 저장했습니다'); }
+      catch (err) { toast('도장 그림이 너무 큽니다. 더 작은 그림을 골라 주세요'); }
+      도장보이기();
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value = '';
+});
+$('#seal-del')?.addEventListener('click', () => { try { localStorage.removeItem(도장키); } catch (e) {} 도장보이기(); toast('도장을 지웠습니다'); });
+if ($('#bank-in')) {
+  $('#bank-in').value = 입금계좌();
+  $('#bank-in').addEventListener('input', () => 입금계좌쓰기($('#bank-in').value.trim()));
+}
+도장보이기();
+
+/* ── 인쇄 · PDF 견적서 — 대표님 견적서 양식 (구분 · 항목 · 내용 · 단가 · 수량 · 합계, 특별 할인가, 결제정보, 비고) ── */
+const 공급자 = { 등록번호: '222-22-01111', 상호: '힐링엔터테인먼트', 성명: '이경열',
+  주소: '서울시 노원구 덕릉로 595', 업태: '서비스업', 종목: '행사기획, 대행,<br>이벤트' };
+const 구분이름 = {};
+CATALOG.forEach((g) => g.items.forEach((it) => { 구분이름[it.id] = g.group; }));
+
+function 대표양식() {
+  const box = $('#pdoc'); if (!box) return;
+  const 원 = (n) => Math.round(n).toLocaleString('ko-KR');
+  const 날짜 = (d) => d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  const g = (k) => $('#q-' + k).value.trim();
+
+  let supply = 0, tbd = 0;
+  rows.forEach((r) => { if (r.price === null) tbd++; else supply += (+r.qty || 0) * (+r.days || 0) * (+r.price || 0); });
+  const 할인 = Math.min(supply, Math.max(0, +String($('#s-discount').value).replace(/[^0-9]/g, '') || 0));
+  const 정가부가세 = Math.round(supply * 0.1);
+  const net = supply - 할인, vat = Math.round(net * 0.1);
+
+  /* 구분 칸: 같은 구분이 이어지면 한 칸으로 합친다 */
+  const 구분 = rows.map((r) => (r.id && 구분이름[r.id]) || '추가 항목');
+  const 줄 = rows.map((r, i) => {
+    let 합침 = '';
+    if (i === 0 || 구분[i] !== 구분[i - 1]) {
+      let n = 1; while (i + n < rows.length && 구분[i + n] === 구분[i]) n++;
+      합침 = `<td class="cat" rowspan="${n}">${esc(구분[i]).replace(' · ', '<br>')}</td>`;
+    }
+    const 협의 = r.price === null;
+    const 수량 = esc(r.qty) + ((+r.days || 1) > 1 ? ' × ' + esc(r.days) + '일' : '');
+    const 합계 = 협의 ? '협의' : 원((+r.qty || 0) * (+r.days || 0) * (+r.price || 0));
+    return `<tr class="it">${합침}<td colspan="2">${esc(r.name || '(항목명 없음)')}</td>` +
+      `<td colspan="4">${esc(r.spec || '')}</td>` +
+      `<td class="pr" colspan="2">${협의 ? '협의' : 원(r.price)}</td><td>${수량}</td>` +
+      `<td class="amt" colspan="2">${합계}</td></tr>`;
+  }).join('');
+
+  const 비고 = ['· 견적 유효기간: 발행일로부터 30일'];
+  if (할인) 비고.push(`· 특별 할인가: ${원(net)}원 (부가세 별도) · 부가세 포함 ${원(net + vat)}원`);
+  else 비고.push(`· 부가세 포함: ${원(net + vat)}원`);
+  if (tbd) 비고.push(`· 단가 협의 항목 ${tbd}건은 합계에 포함되지 않았습니다.`);
+  비고.push('· 현장 여건(전원 · 진입로 · 설치 시간)에 따라 조정될 수 있습니다.');
+
+  const 직인 = 도장();
+  const 계좌 = 입금계좌();
+  /* 12칸 격자: 왼쪽 3칸(견적일 · 행사일 · 담당자) / 공급자 9칸 */
+  box.innerHTML = `
+  <table>
+    <colgroup>${'<col style="width:8.333%">'.repeat(12)}</colgroup>
+    <tr><td colspan="12" class="t-title">견 적 서<img class="t-logo" src="assets/img/logo-h.svg" alt="힐링엔터테인먼트"></td></tr>
+    <tr class="gap"><td colspan="12"></td></tr>
+    <tr><td>견적일</td><td colspan="2">${날짜(new Date())}</td>
+        <td rowspan="4" class="g">공<br>급<br>자</td>
+        <td colspan="2" class="g">등 록 번 호</td><td colspan="6" class="g10">${공급자.등록번호}</td></tr>
+    <tr><td>행사일</td><td colspan="2">${(/^(\d{4})-(\d{1,2})-(\d{1,2})$/.test(g('date')) ? 날짜(new Date(g('date') + 'T00:00')) : esc(g('date'))) || '-'}</td>
+        <td colspan="2" class="g">상호(법인명)</td><td colspan="3" class="g10">${공급자.상호}</td>
+        <td class="g">성명</td><td colspan="2" class="g10 seal-box">${공급자.성명}${직인 ? `<img class="seal" src="${직인}" alt="직인">` : ''}</td></tr>
+    <tr><td>담당자</td><td colspan="2">${esc([g('org'), g('name')].filter(Boolean).join(' ')) || '-'}</td>
+        <td colspan="2" class="g">사업장 주소</td><td colspan="6" class="g10">${공급자.주소}</td></tr>
+    <tr><td colspan="3">아래와 같이 견적합니다.</td>
+        <td colspan="2" class="g">업 태</td><td colspan="3" class="g10">${공급자.업태}</td>
+        <td class="g">종목</td><td colspan="2" class="g10">${공급자.종목}</td></tr>
+    <tr><td colspan="2" class="b">${esc(g('title')) || '-'}</td><td class="b">공급가액</td>
+        <td colspan="2" class="b r" style="font-size:10pt">${원(net)}</td><td>부가세액</td>
+        <td colspan="2" class="b r" style="font-size:10pt">${원(vat)}</td>
+        <td colspan="2" class="b">최 종 합 계 금 액</td><td colspan="2" class="r red">${원(net + vat)}</td></tr>
+    <tr class="gap"><td colspan="12"></td></tr>
+    <tr class="hd"><td>구 분</td><td colspan="2">항 목</td><td colspan="4">내 용</td><td colspan="2">단가</td><td>수량</td><td colspan="2">합계</td></tr>
+    <tr class="gap"><td colspan="12"></td></tr>
+    ${줄}
+    <tr class="gap"><td colspan="12"></td></tr>
+    <tr class="sm"><td colspan="10">소계 합계</td><td colspan="2" class="r">${원(supply)}</td></tr>
+    <tr class="sm"><td colspan="10">부가세 (10%)</td><td colspan="2" class="r">${원(정가부가세)}</td></tr>
+    <tr class="sm tot"><td colspan="10">최종 합계</td><td colspan="2" class="r">${원(supply + 정가부가세)}</td></tr>
+    ${할인 ? `<tr class="gap"><td colspan="12"></td></tr>
+    <tr class="sm disc"><td colspan="10">특별 할인가 (부가세 포함)</td><td colspan="2" class="r">${원(net + vat)}</td></tr>` : ''}
+    <tr class="pay-h"><td colspan="12">결제정보</td></tr>
+    <tr class="pay"><td colspan="12">${계좌 ? esc(계좌) : '입금 계좌는 계약서와 함께 안내해 드립니다'}</td></tr>
+    <tr class="pay-h"><td colspan="12">비 &nbsp;고</td></tr>
+    ${비고.map((n) => `<tr class="note"><td colspan="12">${n}</td></tr>`).join('')}
+  </table>`;
+}
+window.addEventListener('beforeprint', 대표양식);
+
 $('#btn-print').addEventListener('click', () => {
   if (!rows.length) { toast('견적 항목을 먼저 선택해 주세요'); return; }
+  대표양식();
   window.print();
 });
 
@@ -1544,7 +1769,7 @@ $('#btn-contract').addEventListener('click', () => {
     date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
     cl: { org: g('org'), name: g('name'), tel: g('tel'), email: g('email'), addr: '' },
     ev: { title: g('title'), date: g('date'), place: g('place'), people: g('people'), scope: g('memo') },
-    items: rows.map((r) => ({ name: r.name, spec: r.spec, qty: r.qty, unit: r.unit, days: r.days, price: r.price })),
+    items: rows.map((r) => ({ cat: (r.id && 구분이름[r.id]) || '', name: r.name, spec: r.spec, qty: r.qty, unit: r.unit, days: r.days, price: r.price })),
     m: { disc: +String($('#s-discount').value).replace(/[^0-9]/g, '') || 0 },
   };
   const code = b64u(JSON.stringify(contract));
