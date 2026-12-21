@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T01:38:12.540Z",
+ "updated": "2026-12-21T01:39:53.989Z",
  "categories": [
   {
    "slug": "school",
@@ -11,7 +11,7 @@
    "slug": "corp",
    "name": "기업 · 단체 워크숍",
    "desc": "",
-   "count": 345
+   "count": 350
   },
   {
    "slug": "fest",
@@ -27,6 +27,61 @@
   }
  ],
  "photos": [
+  {
+   "path": "photos/corp/20261203-6so4-005.jpg",
+   "cat": "corp",
+   "event": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "date": "2026-12-03",
+   "place": "테라리움 서울",
+   "caption": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "desc": "",
+   "thumb": "photos/_cover/20261203-6so4-sq.jpg",
+   "cover": "photos/_cover/20261203-6so4-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261203-6so4-004.jpg",
+   "cat": "corp",
+   "event": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "date": "2026-12-03",
+   "place": "테라리움 서울",
+   "caption": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "desc": "",
+   "thumb": "photos/_cover/20261203-6so4-sq.jpg",
+   "cover": "photos/_cover/20261203-6so4-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261203-6so4-003.jpg",
+   "cat": "corp",
+   "event": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "date": "2026-12-03",
+   "place": "테라리움 서울",
+   "caption": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "desc": "",
+   "thumb": "photos/_cover/20261203-6so4-sq.jpg",
+   "cover": "photos/_cover/20261203-6so4-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261203-6so4-002.jpg",
+   "cat": "corp",
+   "event": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "date": "2026-12-03",
+   "place": "테라리움 서울",
+   "caption": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "desc": "",
+   "thumb": "photos/_cover/20261203-6so4-sq.jpg",
+   "cover": "photos/_cover/20261203-6so4-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261203-6so4-001.jpg",
+   "cat": "corp",
+   "event": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "date": "2026-12-03",
+   "place": "테라리움 서울",
+   "caption": "2026 재경 노원강원특별자치도민회 송년의 밤",
+   "desc": "",
+   "thumb": "photos/_cover/20261203-6so4-sq.jpg",
+   "cover": "photos/_cover/20261203-6so4-wide.jpg"
+  },
   {
    "path": "photos/corp/20261125-be9x-005.jpg",
    "cat": "corp",
