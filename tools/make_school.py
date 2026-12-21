@@ -40,7 +40,7 @@ e = html.escape
 # ── 1년 달력: (월, 많은 행사, 지금 준비할 것, [(링크 이름, 주소)]) ──
 CAL = [
     (1, '겨울방학 캠프 · 졸업식', '3월 입학식 · 새 학기 레크와 봄 운동회 날짜를 미리 상담하세요.',
-     [('졸업식 레크리에이션', 'blog/nowon-elementary-graduation-pre-ceremony-recreation/'), ('중고등 수련회', 'teen-camp-sports.html')]),
+     [('졸업식 레크리에이션', 'blog/nowon-elementary-graduation-pre-ceremony-recreation/'), ('중고등 수련회', 'teen-camp-sports.html'), ('신년회 · 시무식 사회', 'new-year-ceremony.html')]),
     (2, '졸업식 · 종업식 · 교직원 연수', '새 학년 행사 계획을 세우는 때입니다. 운동회 · 체육대회 상담도 2월 말부터 받습니다.',
      [('종업식 레크리에이션', 'blog/dongdaemun-closing-day-recreation-one-hour-hall/'), ('교직원 연수 레크', 'blog/seongbuk-teacher-training-year-end-team-time/')]),
     (3, '입학식 · 신입생 오리엔테이션 · 새 학기 레크', '봄 운동회 날짜와 업체를 정하고, 비 오는 날 장소(강당 · 체육관)를 함께 잡아 두세요.',
