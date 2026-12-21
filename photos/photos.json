@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-21T11:19:28.906Z",
+ "updated": "2026-12-21T11:20:22.372Z",
  "categories": [
   {
    "slug": "school",
    "name": "학교행사",
    "desc": "",
-   "count": 254
+   "count": 259
   },
   {
    "slug": "corp",
@@ -27,6 +27,61 @@
   }
  ],
  "photos": [
+  {
+   "path": "photos/school/20261125-wfr1-005.jpg",
+   "cat": "school",
+   "event": "2026 초등학교 꿈자람 발표회",
+   "date": "2026-11-25",
+   "place": "강릉",
+   "caption": "2026 초등학교 꿈자람 발표회",
+   "desc": "",
+   "thumb": "photos/_cover/20261125-wfr1-sq.jpg",
+   "cover": "photos/_cover/20261125-wfr1-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261125-wfr1-004.jpg",
+   "cat": "school",
+   "event": "2026 초등학교 꿈자람 발표회",
+   "date": "2026-11-25",
+   "place": "강릉",
+   "caption": "2026 초등학교 꿈자람 발표회",
+   "desc": "",
+   "thumb": "photos/_cover/20261125-wfr1-sq.jpg",
+   "cover": "photos/_cover/20261125-wfr1-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261125-wfr1-003.jpg",
+   "cat": "school",
+   "event": "2026 초등학교 꿈자람 발표회",
+   "date": "2026-11-25",
+   "place": "강릉",
+   "caption": "2026 초등학교 꿈자람 발표회",
+   "desc": "",
+   "thumb": "photos/_cover/20261125-wfr1-sq.jpg",
+   "cover": "photos/_cover/20261125-wfr1-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261125-wfr1-002.jpg",
+   "cat": "school",
+   "event": "2026 초등학교 꿈자람 발표회",
+   "date": "2026-11-25",
+   "place": "강릉",
+   "caption": "2026 초등학교 꿈자람 발표회",
+   "desc": "",
+   "thumb": "photos/_cover/20261125-wfr1-sq.jpg",
+   "cover": "photos/_cover/20261125-wfr1-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261125-wfr1-001.jpg",
+   "cat": "school",
+   "event": "2026 초등학교 꿈자람 발표회",
+   "date": "2026-11-25",
+   "place": "강릉",
+   "caption": "2026 초등학교 꿈자람 발표회",
+   "desc": "",
+   "thumb": "photos/_cover/20261125-wfr1-sq.jpg",
+   "cover": "photos/_cover/20261125-wfr1-wide.jpg"
+  },
   {
    "path": "photos/school/20261114-bt9i-005.jpg",
    "cat": "school",
