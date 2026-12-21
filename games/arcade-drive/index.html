@@ -297,6 +297,7 @@ input{font:inherit;color:inherit}
 .dvlr button.on{background:#FFE066;transform:translateY(6px);box-shadow:0 2px 0 #0005}.dvlr button:nth-child(1).on,.dvlr button:nth-child(2).on{outline:5px solid #FF8A1E}
 .dvm{display:flex;gap:8px;width:100%}.dvm button{flex:1;min-height:44px;border:2px solid #fff8;border-radius:99px;background:#0000;color:#fff;font:800 1rem var(--ko);touch-action:manipulation}.dvm button[aria-pressed="true"]{background:#fff;color:#12203f}
 .dvh{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:900;font-size:1.5rem;text-align:center;line-height:1.4}.dvh span{font-size:5rem;line-height:1.1;display:block;animation:dtl 1.4s ease-in-out infinite alternate}@keyframes dtl{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.how{display:flex;flex-direction:column;gap:12px;text-align:left}.how>span{display:flex;gap:12px;align-items:center;background:#ffffff1f;border-radius:16px;padding:12px 14px;color:#fff;font-size:1.25rem;font-weight:800;line-height:1.4;word-break:keep-all}.how b{flex:none;width:34px;height:34px;border-radius:50%;background:#FFE066;color:#222;display:grid;place-items:center}
 .dv.spin{background:rgba(255,70,70,.35)}.dv.boost{background:rgba(255,180,0,.35)}
 </style>
 </head>
@@ -933,6 +934,8 @@ function player(room){
     if(m.phase === 'end'){ joined = false; show('pWait'); $('#waitMsg').innerHTML = '게임이 끝났어요!'; $('#waitSub').innerHTML = '다시 하려면 큰 화면의 새 QR을 찍어 주세요.'; $('#waitIcon').textContent = '👋'; $('#changeBtn').hidden = true; return; }
     if(m.phase === 'krace'){ drive(m); return; }
     if(dOn) dOff();
+    if(m.phase === 'lobby' && m.how && Array.isArray(m.how.s) && !playing){ if(kOn){ kOn = false; clearInterval(kTm); $('#arena').hidden = true; }
+      waitScreen(esc(String(m.how.n)), `<span class="how">${m.how.s.slice(0, 4).map((s, i) => `<span><b>${i + 1}</b>${esc(String(s))}</span>`).join('')}</span>`, String(m.how.e)); return; }
     if(m.phase !== 'kart' && kOn){ kOn = false; clearInterval(kTm); $('#arena').hidden = true; }
     if(m.phase === 'kart'){ kart(m); return; }
     if(m.phase === 'lobby') waitScreen();
@@ -952,7 +955,7 @@ function player(room){
   }
 
   /* ── 힐링 카트 레이스: 왼쪽·오른쪽 버튼(기본) 또는 기울이기로 운전 ── */
-  let dOn = false, dKid = '', dSt = '', dTilt = null, dPos = 0, dDir = 0, dMode = 'btn', dLastK = 0, dTm = null, dLastS = null, dLastT = 0, dHeld = false, dWake = null, dFx = 0;
+  let dOn = false, dKid = '', dSt = '', dTilt = null, dPos = 0, dDir = 0, dMode = 'btn', dLastK = 0, dLastD = 0, dTm = null, dLastS = null, dLastT = 0, dHeld = false, dWake = null, dFx = 0;
   const dClamp = v => Math.max(-1, Math.min(1, v));
   /* 중력이 화면 오른쪽으로 얼마나 쏠렸는지 → 눕혀 들어도, 세워 들어도, 가로로 들어도 같은 느낌 */
   function dOri(e){ if(e.beta == null || e.gamma == null) return;
@@ -989,7 +992,7 @@ function player(room){
   function dTick(){ const c = $('#dCar'); if(!c) return; const now = Date.now(), dt = Math.min(.12, dLastK ? (now - dLastK) / 1000 : .05); dLastK = now;
     if(dMode === 'tilt' && dTilt != null) dPos = dTilt; else if(dDir) dPos = dClamp(dPos + dDir * 1.7 * dt);
     c.style.left = 50 + dPos * 38 + '%';
-    const q = Math.round(dPos * 10); if((q !== dLastS && now - dLastT >= 100) || now - dLastT > 1000){ dLastS = q; dLastT = now; dPub({t: 'ks', s: q}, 0); } }
+    const q = Math.round(dPos * 100) / 10, d = dMode === 'btn' && Math.abs(dPos + dDir * .01) <= 1 ? dDir : 0; if(d !== dLastD || (q !== dLastS && now - dLastT >= (d ? 150 : 90)) || now - dLastT > 1000){ dLastS = q; dLastD = d; dLastT = now; dPub({t: 'ks', s: q, d}, 0); } }
   function dLive(m){ if(!dOn || m.kid !== dKid || !$('#dRk') || dSt !== 'race') return; const d = m.d[me.pid]; if(!d) return;
     $('#dRk').textContent = d[2] === 3 ? `🏁 ${d[0]}위 도착!` : `${d[0]}위 / ${m.n}명`;
     const b = $('#dB'); b.textContent = d[2] === 1 ? '🚀 슝~!' : `🚀 부스터 ×${d[1]}`; b.disabled = !d[1] || d[2] === 1 || d[2] === 3;
@@ -1067,8 +1070,8 @@ function player(room){
   function startGame(kind, dur, round, seed, prac){
     playing = true;
     const A = $('#arena'); A.hidden = false; buzz(50);
-    const tr = kind === 'react' && state && +state.tries || 3, maxTry = prac ? 1 : tr, g = Object.assign({}, GAMES[kind]);
-    g.desc = g.desc.replace(/\d+초 동안/, dur + '초 동안'); if(kind === 'react') g.desc = g.desc.replace('3번', tr + '번');
+    const tr = (kind === 'react' || kind === 'stop') && state && +state.tries || 3, maxTry = prac ? 1 : tr, g = Object.assign({}, GAMES[kind]);
+    g.desc = g.desc.replace(/\d+초 동안/, dur + '초 동안'); if(kind === 'react' || kind === 'stop') g.desc = g.desc.replace('3번', tr + '번');
     let score = 0, lastSent = -1, alive = true, micP = null;
     if(kind === 'shout' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){ try{ micP = navigator.mediaDevices.getUserMedia(MIC).catch(() => null); }catch(e){ micP = null; } }
     const send = fin => { if(!client) return; if(score === lastSent && !fin) return; lastSent = score; client.publish(base + 'p', JSON.stringify({t: 'sc', pid: me.pid, r: round, s: Math.round(score), f: !!fin}), {qos: fin ? 1 : 0}); };
@@ -1156,7 +1159,7 @@ function player(room){
           $('#smsg').textContent = pt >= 90 ? `완벽해요! +${pt}` : pt >= 60 ? `좋아요! +${pt}` : pt > 0 ? `아까워요 +${pt}` : '빗나갔어요 0점';
           $('#trs').insertAdjacentHTML('beforeend', `<span>${pt}</span>`);
           pt >= 90 ? sfx.fan() : sfx.pop(); buzz(30);
-          if(tries < maxTry) setTimeout(() => { if(!alive) return; moving = true; speed += .35; pos = Math.random() < .5 ? 0 : 1; dir = pos ? -1 : 1; $('#smsg').textContent = `${tries + 1}번째! 더 빨라져요`; }, 1000);
+          if(tries < maxTry) setTimeout(() => { if(!alive) return; moving = true; speed += maxTry > 3 ? .22 : .35; pos = Math.random() < .5 ? 0 : 1; dir = pos ? -1 : 1; $('#smsg').textContent = `${tries + 1}번째! 더 빨라져요`; }, 1000);
           else setTimeout(() => { if(alive) $('#smsg').textContent = `완료! 합계 ${Math.round(score)}점`; }, 1000);
         });
         cleanup = () => cancelAnimationFrame(raf);
