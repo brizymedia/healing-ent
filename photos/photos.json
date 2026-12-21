@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T11:28:33.317Z",
+ "updated": "2026-12-21T11:29:25.381Z",
  "categories": [
   {
    "slug": "school",
@@ -23,10 +23,65 @@
    "slug": "stage",
    "name": "무대 · 음향",
    "desc": "",
-   "count": 11
+   "count": 16
   }
  ],
  "photos": [
+  {
+   "path": "photos/stage/20261215-xmcc-005.jpg",
+   "cat": "stage",
+   "event": "2026 락락 콘서트",
+   "date": "2026-12-15",
+   "place": "서울 도봉",
+   "caption": "2026 락락 콘서트",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-xmcc-sq.jpg",
+   "cover": "photos/_cover/20261215-xmcc-wide.jpg"
+  },
+  {
+   "path": "photos/stage/20261215-xmcc-004.jpg",
+   "cat": "stage",
+   "event": "2026 락락 콘서트",
+   "date": "2026-12-15",
+   "place": "서울 도봉",
+   "caption": "2026 락락 콘서트",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-xmcc-sq.jpg",
+   "cover": "photos/_cover/20261215-xmcc-wide.jpg"
+  },
+  {
+   "path": "photos/stage/20261215-xmcc-003.jpg",
+   "cat": "stage",
+   "event": "2026 락락 콘서트",
+   "date": "2026-12-15",
+   "place": "서울 도봉",
+   "caption": "2026 락락 콘서트",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-xmcc-sq.jpg",
+   "cover": "photos/_cover/20261215-xmcc-wide.jpg"
+  },
+  {
+   "path": "photos/stage/20261215-xmcc-002.jpg",
+   "cat": "stage",
+   "event": "2026 락락 콘서트",
+   "date": "2026-12-15",
+   "place": "서울 도봉",
+   "caption": "2026 락락 콘서트",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-xmcc-sq.jpg",
+   "cover": "photos/_cover/20261215-xmcc-wide.jpg"
+  },
+  {
+   "path": "photos/stage/20261215-xmcc-001.jpg",
+   "cat": "stage",
+   "event": "2026 락락 콘서트",
+   "date": "2026-12-15",
+   "place": "서울 도봉",
+   "caption": "2026 락락 콘서트",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-xmcc-sq.jpg",
+   "cover": "photos/_cover/20261215-xmcc-wide.jpg"
+  },
   {
    "path": "photos/corp/20261216-xi53-005.jpg",
    "cat": "corp",
