@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-21T11:18:40.834Z",
+ "updated": "2026-12-21T11:19:28.906Z",
  "categories": [
   {
    "slug": "school",
    "name": "학교행사",
    "desc": "",
-   "count": 249
+   "count": 254
   },
   {
    "slug": "corp",
@@ -27,6 +27,61 @@
   }
  ],
  "photos": [
+  {
+   "path": "photos/school/20261114-bt9i-005.jpg",
+   "cat": "school",
+   "event": "2026 가족 합동 운동회",
+   "date": "2026-11-14",
+   "place": "하남",
+   "caption": "2026 가족 합동 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-bt9i-sq.jpg",
+   "cover": "photos/_cover/20261114-bt9i-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-bt9i-004.jpg",
+   "cat": "school",
+   "event": "2026 가족 합동 운동회",
+   "date": "2026-11-14",
+   "place": "하남",
+   "caption": "2026 가족 합동 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-bt9i-sq.jpg",
+   "cover": "photos/_cover/20261114-bt9i-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-bt9i-003.jpg",
+   "cat": "school",
+   "event": "2026 가족 합동 운동회",
+   "date": "2026-11-14",
+   "place": "하남",
+   "caption": "2026 가족 합동 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-bt9i-sq.jpg",
+   "cover": "photos/_cover/20261114-bt9i-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-bt9i-002.jpg",
+   "cat": "school",
+   "event": "2026 가족 합동 운동회",
+   "date": "2026-11-14",
+   "place": "하남",
+   "caption": "2026 가족 합동 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-bt9i-sq.jpg",
+   "cover": "photos/_cover/20261114-bt9i-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-bt9i-001.jpg",
+   "cat": "school",
+   "event": "2026 가족 합동 운동회",
+   "date": "2026-11-14",
+   "place": "하남",
+   "caption": "2026 가족 합동 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-bt9i-sq.jpg",
+   "cover": "photos/_cover/20261114-bt9i-wide.jpg"
+  },
   {
    "path": "photos/school/20261114-b3qu-005.jpg",
    "cat": "school",
