@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-21T11:17:50.134Z",
+ "updated": "2026-12-21T11:18:40.834Z",
  "categories": [
   {
    "slug": "school",
    "name": "학교행사",
    "desc": "",
-   "count": 244
+   "count": 249
   },
   {
    "slug": "corp",
@@ -27,6 +27,61 @@
   }
  ],
  "photos": [
+  {
+   "path": "photos/school/20261114-b3qu-005.jpg",
+   "cat": "school",
+   "event": "2026 어린이집 가족 운동회",
+   "date": "2026-11-14",
+   "place": "김포",
+   "caption": "2026 어린이집 가족 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-b3qu-sq.jpg",
+   "cover": "photos/_cover/20261114-b3qu-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-b3qu-004.jpg",
+   "cat": "school",
+   "event": "2026 어린이집 가족 운동회",
+   "date": "2026-11-14",
+   "place": "김포",
+   "caption": "2026 어린이집 가족 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-b3qu-sq.jpg",
+   "cover": "photos/_cover/20261114-b3qu-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-b3qu-003.jpg",
+   "cat": "school",
+   "event": "2026 어린이집 가족 운동회",
+   "date": "2026-11-14",
+   "place": "김포",
+   "caption": "2026 어린이집 가족 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-b3qu-sq.jpg",
+   "cover": "photos/_cover/20261114-b3qu-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-b3qu-002.jpg",
+   "cat": "school",
+   "event": "2026 어린이집 가족 운동회",
+   "date": "2026-11-14",
+   "place": "김포",
+   "caption": "2026 어린이집 가족 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-b3qu-sq.jpg",
+   "cover": "photos/_cover/20261114-b3qu-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261114-b3qu-001.jpg",
+   "cat": "school",
+   "event": "2026 어린이집 가족 운동회",
+   "date": "2026-11-14",
+   "place": "김포",
+   "caption": "2026 어린이집 가족 운동회",
+   "desc": "",
+   "thumb": "photos/_cover/20261114-b3qu-sq.jpg",
+   "cover": "photos/_cover/20261114-b3qu-wide.jpg"
+  },
   {
    "path": "photos/fest/20261110-3eex-005.jpg",
    "cat": "fest",
