@@ -291,6 +291,12 @@ input{font:inherit;color:inherit}
 .dvt{font-weight:800;color:#fff;text-align:center;line-height:1.5}
 .dvn{width:100%;min-height:96px;border:0;border-radius:24px;font:900 1.7rem var(--ko);color:#fff;background:linear-gradient(135deg,#FF8A1E,#E4007F);touch-action:none}
 .dvn:disabled{opacity:.35}
+.dvs{position:relative;width:100%;height:13vh;min-height:76px;border-radius:18px;background:#3b4256;overflow:hidden;border:4px solid #fff}.dvs:before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,#fff9 0 18px,#0000 18px 34px)}
+.dvs i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:3.4rem;line-height:1}
+.dvlr{flex:1;width:100%;display:flex;gap:12px;min-height:0}.dvlr button{flex:1;border:0;border-radius:26px;background:#fff;color:#12203f;font:900 1.7rem var(--ko);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;box-shadow:0 8px 0 #0005}.dvlr button b{font-size:5rem;line-height:1}
+.dvlr button.on{background:#FFE066;transform:translateY(6px);box-shadow:0 2px 0 #0005}.dvlr button:nth-child(1).on,.dvlr button:nth-child(2).on{outline:5px solid #FF8A1E}
+.dvm{display:flex;gap:8px;width:100%}.dvm button{flex:1;min-height:44px;border:2px solid #fff8;border-radius:99px;background:#0000;color:#fff;font:800 1rem var(--ko);touch-action:manipulation}.dvm button[aria-pressed="true"]{background:#fff;color:#12203f}
+.dvh{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:900;font-size:1.5rem;text-align:center;line-height:1.4}.dvh span{font-size:5rem;line-height:1.1;display:block;animation:dtl 1.4s ease-in-out infinite alternate}@keyframes dtl{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 .dv.spin{background:rgba(255,70,70,.35)}.dv.boost{background:rgba(255,180,0,.35)}
 </style>
 </head>
@@ -527,7 +533,7 @@ function host(){
   $('#roomNo').textContent = H.room;
   show('hLobby');
 
-  const tlabel = t => /^[A-Z]$/.test(t) ? t + ' 테이블' : t + '팀';
+  const tlabel = t => /^[A-Z]$/.test(t) ? t + ' 테이블' : /^\d+$/.test(t) ? t + '팀' : t;
   const tcolor = t => COLORS[H.teams.indexOf(t) % COLORS.length];
 
   /* 게임 카드 */
@@ -880,10 +886,10 @@ function player(room){
   let joined = false, curRound = -1, playing = false, state = null, forceEnd = null;
   if(EV) $('#pEv').textContent = EV.title;
   $('#nick').value = me.name || '';
-  const tw = () => /^[A-Z]$/.test(teams[0] || '') ? '테이블' : '팀';
+  const tw = () => /^[A-Z]$/.test(teams[0] || '') ? '테이블' : /지구$/.test(teams[0] || '') ? '지구' : '팀';
   const renderPick = () => {
     $('#tWord').textContent = '우리 ' + tw(); $('#changeBtn').textContent = '이름·' + tw() + ' 바꾸기';
-    $('#tPick').innerHTML = teams.map((t, i) => `<button type="button" data-t="${esc(t)}" aria-pressed="${me.team === t}" style="color:${COLORS[i % COLORS.length]}">${esc(t)}<small>${/^[A-Z]$/.test(t) ? '테이블' : '팀'}</small></button>`).join('');
+    $('#tPick').innerHTML = teams.map((t, i) => `<button type="button" data-t="${esc(t)}" aria-pressed="${me.team === t}" style="color:${COLORS[i % COLORS.length]}">${esc(t)}${/지구$/.test(t) ? '' : `<small>${/^[A-Z]$/.test(t) ? '테이블' : '팀'}</small>`}</button>`).join('');
     $('#joinBtn').disabled = !(me.team && teams.includes(me.team));
   };
   renderPick();
@@ -945,38 +951,45 @@ function player(room){
     else if(m.phase === 'final') waitScreen('최종 순위 발표!', '큰 화면을 봐 주세요 🥁', '🏆');
   }
 
-  /* ── 힐링 카트 레이스: 핸드폰을 좌우로 기울여 운전 ── */
-  let dOn = false, dKid = '', dSt = '', dTilt = null, dTouch = null, dTm = null, dLastS = null, dLastT = 0, dHeld = false, dWake = null, dFx = 0;
+  /* ── 힐링 카트 레이스: 왼쪽·오른쪽 버튼(기본) 또는 기울이기로 운전 ── */
+  let dOn = false, dKid = '', dSt = '', dTilt = null, dPos = 0, dDir = 0, dMode = 'btn', dLastK = 0, dTm = null, dLastS = null, dLastT = 0, dHeld = false, dWake = null, dFx = 0;
   const dClamp = v => Math.max(-1, Math.min(1, v));
   /* 중력이 화면 오른쪽으로 얼마나 쏠렸는지 → 눕혀 들어도, 세워 들어도, 가로로 들어도 같은 느낌 */
   function dOri(e){ if(e.beta == null || e.gamma == null) return;
     const r = Math.PI / 180, b = e.beta * r, g = e.gamma * r, gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b);
     const a = ((screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : window.orientation || 0) + 360) % 360;
     const right = a === 90 ? -gy : a === 270 ? gy : a === 180 ? -gx : gx, d = Math.asin(dClamp(right)) / r;
-    dTilt = dClamp((Math.abs(d) < 3 ? 0 : d - Math.sign(d) * 3) / 25); }
+    const v = dClamp((Math.abs(d) < 2 ? 0 : d - Math.sign(d) * 2) / 18); dTilt = dTilt == null ? v : dTilt + (v - dTilt) * .35; }
   const dPub = (o, q) => { if(client) client.publish(base + 'p', JSON.stringify(Object.assign({pid: me.pid}, o)), {qos: q}); };
-  function dHold(){ dHeld = true;
-    const D = window.DeviceOrientationEvent, add = () => { removeEventListener('deviceorientation', dOri); addEventListener('deviceorientation', dOri); };
-    if(D && D.requestPermission) D.requestPermission().then(r => { if(r === 'granted') add(); }).catch(() => {}); else if(D) add();
+  function dAsk(){ const D = window.DeviceOrientationEvent, add = () => { removeEventListener('deviceorientation', dOri); addEventListener('deviceorientation', dOri); };
+    if(D && D.requestPermission) D.requestPermission().then(r => { if(r === 'granted') add(); }).catch(() => {}); else if(D) add(); }
+  function dHold(){ dHeld = true; if(dMode === 'tilt') dAsk();
     try{ if(navigator.wakeLock && !dWake) navigator.wakeLock.request('screen').then(w => { dWake = w; w.addEventListener('release', () => { dWake = null; }); }).catch(() => {}); }catch(e){}
     dPub({t: 'kr'}, 1); buzz(40); sfx.chime(); }
-  function dOff(){ dOn = false; dSt = ''; clearInterval(dTm); dTm = null; dTouch = null; dHeld = false; if(client) client.unsubscribe(base + 'k'); removeEventListener('deviceorientation', dOri); dTilt = null;
+  function dOff(){ dOn = false; dSt = ''; clearInterval(dTm); dTm = null; dDir = 0; dPos = 0; dHeld = false; if(client) client.unsubscribe(base + 'k'); removeEventListener('deviceorientation', dOri); dTilt = null;
     if(dWake){ dWake.release().catch(() => {}); dWake = null; } $('#arena').hidden = true; }
-  function dPad(mine){ const A = $('#arena');
+  function dPad(mine){ const A = $('#arena'); dDir = 0; dPos = 0; dLastK = 0;
     A.innerHTML = `<div class="dv" id="dv"><div class="me" style="border-color:${mine[2]}">${mine[1]} ${esc(me.name)}</div><div class="rk" id="dRk">준비!</div>
-      <div class="dvw" id="dW"><svg viewBox="0 0 200 200" id="dWh"><circle cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-width="22"/><circle cx="100" cy="100" r="84" fill="none" stroke="${mine[2]}" stroke-width="22" stroke-dasharray="60 468" stroke-dashoffset="162"/><path d="M22 100h156M100 100v78" stroke="#fff" stroke-width="18"/><circle cx="100" cy="100" r="26" fill="${mine[2]}"/></svg>
-      <div class="dvb"><i id="dDot"></i></div><div class="dvt" id="dTip"></div></div>
+      <div class="dvs" style="border-color:${mine[2]}"><i id="dCar">${mine[1]}</i></div>
+      <div class="dvlr" id="dLR"><button type="button" data-dir="-1"><b>◀</b>왼쪽</button><button type="button" data-dir="1"><b>▶</b>오른쪽</button></div>
+      <div class="dvh" id="dTl" hidden><span>📱</span><div>핸드폰을 왼쪽, 오른쪽으로<br>살짝 기울이세요</div></div>
+      <div class="dvm"><button type="button" data-dm="btn">◀ ▶ 버튼</button><button type="button" data-dm="tilt">📱 기울이기</button></div>
       <button class="dvn" id="dB" type="button" disabled>🚀 부스터</button></div>`;
-    const w = $('#dW'), mv = e => { e.preventDefault(); const r = w.getBoundingClientRect(); dTouch = dClamp((e.clientX - r.left - r.width / 2) / (r.width * .36)); };
-    w.addEventListener('pointerdown', e => { if(!dHeld) dHold(); try{ w.setPointerCapture(e.pointerId); }catch(x){} mv(e); });
-    w.addEventListener('pointermove', e => { if(dTouch != null) mv(e); });
-    ['pointerup', 'pointercancel'].forEach(n => w.addEventListener(n, () => { dTouch = null; }));
+    const down = {}, B = [...document.querySelectorAll('#dLR button')], upd = () => { const v = Object.values(down); dDir = v.length ? v[v.length - 1] : 0; B.forEach(b => b.classList.toggle('on', +b.dataset.dir === dDir)); };
+    B.forEach(b => { const off = e => { delete down[e.pointerId]; upd(); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if(!dHeld) dHold(); try{ b.setPointerCapture(e.pointerId); }catch(x){} down[e.pointerId] = +b.dataset.dir; dPos = dClamp(dPos + b.dataset.dir * .22); buzz(15); upd(); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, off)); b.addEventListener('contextmenu', e => e.preventDefault()); });
+    const mode = v => { dMode = v; Object.keys(down).forEach(k => delete down[k]); upd(); $('#dLR').hidden = v !== 'btn'; $('#dLR').style.display = v === 'btn' ? '' : 'none'; $('#dTl').hidden = v === 'btn'; $('#dTl').style.display = v === 'btn' ? 'none' : ''; document.querySelectorAll('[data-dm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dm === v)); };
+    document.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => { if(b.dataset.dm === 'btn'){ mode('btn'); return; } if(!dHeld) dHold(); dAsk(); mode('tilt');
+      setTimeout(() => { if(dMode === 'tilt' && dTilt == null && $('#dTl')){ mode('btn'); const x = document.querySelector('[data-dm=tilt]'); x.textContent = '기울이기 안 됨'; x.disabled = true; } }, 2500); }));
+    mode(dMode);
     $('#dB').addEventListener('pointerdown', e => { e.preventDefault(); if($('#dB').disabled) return; $('#dB').disabled = true; dPub({t: 'kb'}, 1); buzz(60); sfx.go(); });
-    clearInterval(dTm); dTm = setInterval(dTick, 60); }
-  function dTick(){ const w = $('#dWh'); if(!w) return;
-    const s = dTouch != null ? dTouch : dTilt != null ? dTilt : 0; w.style.transform = `rotate(${s * 80}deg)`; $('#dDot').style.left = 50 + s * 46 + '%';
-    $('#dTip').innerHTML = dTilt != null ? '핸드폰을 좌우로 기울이세요' : '손가락을 좌우로 밀어 운전하세요';
-    const now = Date.now(), q = Math.round(s * 10); if((q !== dLastS && now - dLastT >= 110) || now - dLastT > 1000){ dLastS = q; dLastT = now; dPub({t: 'ks', s: q}, 0); } }
+    clearInterval(dTm); dTm = setInterval(dTick, 50); }
+  /* 버튼은 누르는 동안 그쪽으로 가고, 떼면 그 자리에 머문다 */
+  function dTick(){ const c = $('#dCar'); if(!c) return; const now = Date.now(), dt = Math.min(.12, dLastK ? (now - dLastK) / 1000 : .05); dLastK = now;
+    if(dMode === 'tilt' && dTilt != null) dPos = dTilt; else if(dDir) dPos = dClamp(dPos + dDir * 1.7 * dt);
+    c.style.left = 50 + dPos * 38 + '%';
+    const q = Math.round(dPos * 10); if((q !== dLastS && now - dLastT >= 100) || now - dLastT > 1000){ dLastS = q; dLastT = now; dPub({t: 'ks', s: q}, 0); } }
   function dLive(m){ if(!dOn || m.kid !== dKid || !$('#dRk') || dSt !== 'race') return; const d = m.d[me.pid]; if(!d) return;
     $('#dRk').textContent = d[2] === 3 ? `🏁 ${d[0]}위 도착!` : `${d[0]}위 / ${m.n}명`;
     const b = $('#dB'); b.textContent = d[2] === 1 ? '🚀 슝~!' : `🚀 부스터 ×${d[1]}`; b.disabled = !d[1] || d[2] === 1 || d[2] === 3;
@@ -989,7 +1002,7 @@ function player(room){
     if(!dOn){ dOn = true; client.subscribe(base + 'k', {qos: 0}); }
     if(m.kst === dSt) return; dSt = m.kst; A.hidden = false;
     if(m.kst === 'ready'){
-      A.innerHTML = `<div class="pwrap"><div class="kic">${mine[1]}</div><h1>${esc(me.name)}님<br>출전하세요!</h1><p style="color:#fff">핸드폰을 <b>세로로</b> 들고<br>핸들처럼 좌우로 기울이면 움직여요</p><button class="dvn" id="dR" type="button">🏎️ 핸들 잡기</button></div>`;
+      A.innerHTML = `<div class="pwrap"><div class="kic">${mine[1]}</div><h1>${esc(me.name)}님<br>출전하세요!</h1><p style="color:#fff"><b>◀ 왼쪽</b>, <b>오른쪽 ▶</b> 버튼을 눌러<br>바나나는 피하고 선물은 받으세요</p><button class="dvn" id="dR" type="button">🏎️ 준비 (핸들 잡기)</button></div>`;
       $('#dR').addEventListener('click', () => { dHold(); dPad(mine); $('#dRk').textContent = '준비 완료!'; }); buzz([80, 60, 80]); sfx.chime(); }
     else if(m.kst === 'end'){ clearInterval(dTm); const r = (m.rk || []).indexOf(me.pid) + 1;
       A.innerHTML = `<div class="pwrap"><div class="kic">${r === 1 ? '🏆' : r <= 3 ? '🎉' : '👏'}</div><h1>${r}위로 들어왔어요!</h1><p>큰 화면을 봐 주세요</p></div>`; }
