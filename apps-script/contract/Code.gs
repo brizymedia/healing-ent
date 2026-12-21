@@ -19,6 +19,10 @@
  *   POST {action:'schedCheck', pw, id, 항목, 됨, 누가}    → 품목 하나 체크만 (서로 안 덮어쓰게)
  *   POST {action:'schedDel',   pw, id}                    → 행사 하나 지우기
  *
+ *   문의 버튼 누른 수 (assets/app.js 가 보낸다 — 숫자만, 개인정보 없음)
+ *   POST {action:'hit',  k, p}                  → 버튼 하나 누른 수 +1
+ *   POST {action:'hits', pw}                    → 날짜별 누른 수 (대표 암호)
+ *
  * 설치 방법은 README.md 참고.
  */
 
@@ -33,7 +37,9 @@ const BOX_FILE         = '견적서-보관함.json';       // 보관함 파일 (
 const BOX_MAX          = 100;                       // 보관함에 둘 견적서 수
 const SCHED_FILE       = '행사일정.json';            // 행사 일정 (위 폴더의 _data 안)
 const SCHED_MAX        = 300;                       // 보관할 행사 수
-const VERSION          = '2026-10-02b';             // 배포 확인용 — 고칠 때마다 올린다
+const HIT_FILE         = '문의버튼-누른수.json';     // 문의 버튼 누른 수 (날짜별 · 버튼별 숫자만, 개인정보 없음)
+const HIT_KINDS        = ['방문', '전화', '카카오톡', '네이버톡톡', '문의하기', '자동견적', '견적문의보내기', '문의폼보내기'];
+const VERSION          = '2026-12-09b';             // 배포 확인용 — 고칠 때마다 올린다
 
 // ── 진입점 ──────────────────────────────────────────────
 function doGet(e) {
@@ -61,6 +67,8 @@ function doPost(e) {
       case 'schedSave':  return json_(schedSave_(body));
       case 'schedCheck': return json_(schedCheck_(body));
       case 'schedDel':   return json_(schedDel_(body));
+      case 'hit':        return json_(hit_(body));
+      case 'hits':       return json_(hits_(body));
       default:      return json_({ ok: false, error: '알 수 없는 action' });
     }
   } catch (err) {
@@ -284,6 +292,47 @@ function boxDel_(body) {
   const 코드 = String(body.코드 || '');
   if (!코드) throw new Error('뺄 견적서를 알 수 없습니다');
   return { ok: true, 목록: boxWrite_(boxRead_().filter(x => x && x.코드 !== 코드)) };
+}
+
+// ── 문의 버튼 누른 수 ─────────────────────────────────────
+// 방문: 한 사람이 한 쪽을 처음 열 때 한 번(같은 창 안에서는 다시 세지 않음) {k:'방문'} — 쪽별 숫자는 _방문쪽에 따로.
+// 홈페이지(assets/app.js)가 버튼을 누를 때마다 {action:'hit', k:버튼, p:페이지} 를 보낸다.
+// 날짜 · 버튼 · 페이지별 숫자만 남긴다. IP · 이름 · 전화 같은 개인정보는 받지도 남기지도 않는다.
+function hitRead_() {
+  const it = dataFolder_().getFilesByName(HIT_FILE);
+  if (!it.hasNext()) return {};
+  try { const v = JSON.parse(it.next().getBlob().getDataAsString()); return (v && typeof v === 'object') ? v : {}; }
+  catch (e) { return {}; }
+}
+function hitWrite_(v) {
+  const 날짜들 = Object.keys(v).sort();
+  while (날짜들.length > 400) delete v[날짜들.shift()];   // 400일 넘은 것은 지운다
+  const s = JSON.stringify(v);
+  const it = dataFolder_().getFilesByName(HIT_FILE);
+  if (it.hasNext()) it.next().setContent(s);
+  else dataFolder_().createFile(HIT_FILE, s, 'application/json');
+}
+function hit_(body) {
+  const k = String(body.k || '');
+  if (HIT_KINDS.indexOf(k) < 0) return { ok: false };
+  const p = String(body.p || '/').replace(/[^a-zA-Z0-9/_.-]/g, '').slice(0, 80) || '/';
+  const 오늘 = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false };          // 한꺼번에 몰리면 하나는 버린다(숫자가 조금 덜 셀 뿐)
+  try {
+    const v = hitRead_();
+    const 날 = v[오늘] || (v[오늘] = {});
+    날[k] = (+날[k] || 0) + 1;
+    const 키 = k === '방문' ? '_방문쪽' : '_쪽';            // 방문은 본 쪽별로, 버튼은 누른 쪽별로 따로 센다
+    const 쪽 = 날[키] || (날[키] = {});
+    쪽[p] = (+쪽[p] || 0) + 1;
+    hitWrite_(v);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function hits_(body) {
+  boxCheck_(body.pw);
+  return { ok: true, 누른수: hitRead_() };
 }
 
 // ── 행사 일정 · 체크리스트 ────────────────────────────────

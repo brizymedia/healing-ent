@@ -24,58 +24,48 @@
   var VCATS = { school: '학교행사 · 수학여행', sportsday: '명랑 운동회', sports: '체육대회', corp: '기업행사', gov: '지자체 · 관공서', abroad: '해외 행사', ceo: '최고경영자과정 · 동문회 · 골프', plan: '축제 · 행사 기획' };
   var VIDEOS = [
     { id: 'NQOjWnBCLx4', t: '청량리종합시장 축제 — 제4회 달빛 나들이 (기획 · 진행)', c: 'plan' },
+    { id: '3wyULWQDaYY', t: '성남청년회의소 가족사랑 사진전 하이라이트', c: 'plan' },
     { id: 'bYobjAL8z3g', t: '노원 달빛 야시장 — 상계중앙시장 축제 (저녁)', c: 'plan' },
-    { id: 'n4q3LU2NXBc', t: '노원 달빛 야시장 — 상계중앙시장 축제 (낮)', c: 'plan' },
-    { id: '3KId3zPRN_A', t: '상계1동 주민축제 — 상1하나로 한마당 (기획 · 장비 · 진행)', c: 'plan' },
-    { id: 'Vkgo57l1Bfg', t: '상계2동 주민축제 — 원터마을문화축제 (기획 · 장비 · 진행)', c: 'plan' },
-    { id: 'EAbiZJNvvV4', t: '상계3·4동 주민축제 — 어울림 한마당 (기획 · 장비 · 진행)', c: 'plan' },
     { id: 'nKUrLrdDmI8', t: '노원 가족문화예술제 하이라이트', c: 'plan', s: true },
-    { id: '9M93uvQkiUg', t: '전통시장 축제 하이라이트', c: 'plan', s: true },
-    { id: 'gTXCNu2yuho', t: '마을 푸드페스티벌 하이라이트', c: 'plan', s: true },
     { id: 'vX7UPCX1Yi8', t: '3,000명 대형 컨벤션 행사 기획 (TF팀 감독)', c: 'plan' },
     { id: '0Li2oNlEELo', t: '창립 기념식 토탈 기획 · 연출 · 진행 (2018~2024)', c: 'plan' },
-    { id: 'JmzffC6j9CM', t: '체육대회 영상 모음', c: 'sports' },
-    { id: 'Ak_muW7V_4I', t: '대규모 체육대회 1,000명 — 서울지구 회원가족 체육대회 (오전)', c: 'sports' },
-    { id: 'W5jhNvQiMCc', t: '대규모 체육대회 1,000명 — 서울지구 회원가족 체육대회 (오후)', c: 'sports' },
-    { id: 'f_rJmpxNNw0', t: '대규모 체육대회 2,000명 — 서울시 공무원 한마음 대회', c: 'sports' },
-    { id: 'JIqo4EcOT9k', t: '총동문회 연합 체육대회 — 대한건축사협회 최고위과정', c: 'sports' },
-    { id: 'vH9JHKMx8XY', t: '가족과 함께하는 운동회', c: 'sports' },
-    { id: 'wHW-2wgG32E', t: '몸빼바지 달리기 계주 하이라이트', c: 'sports', s: true },
-    { id: '_Lo2yS8CG0c', t: '운동회 하이라이트 대동놀이 — 떼창', c: 'sportsday' },
-    { id: 'okgRprbXDwI', t: '운동회 하이라이트 대동놀이 — 랜덤플레이', c: 'sportsday' },
-    { id: '4KR4f01SZHs', t: '운동회 대동놀이 랜덤플레이', c: 'sportsday', s: true },
-    { id: 'VI1fjwWhiyw', t: '3일 동안 진행한 실내 운동회 (학년 청백 대항전)', c: 'sportsday' },
-    { id: 'LiU0HBBKnRg', t: '고등학교 운동회', c: 'sportsday' },
-    { id: 'Ywjebe5nY3Q', t: '다양한 게임 도구로 즐기는 운동회', c: 'sportsday', s: true },
-    { id: 'fJmBNfOrNa4', t: '명랑 운동회', c: 'sportsday', s: true },
-    { id: 'EftCT64aOAw', t: '수학여행 350명 떼창', c: 'school' },
-    { id: 'DMWRK0NsyvY', t: '수학여행 레크리에이션 — 음향 · 조명까지', c: 'school' },
-    { id: 'AIjqcuDzVK8', t: '노래 한 곡으로 남기는 학창 시절 추억', c: 'school' },
-    { id: 'Y9aFsYtwrqM', t: '청소년 행사 — 댄스 & 합창', c: 'school' },
-    { id: 'hyAWxp-HrcI', t: '랜덤플레이 댄스 레크리에이션', c: 'school' },
-    { id: 'YkgquM92_pk', t: '고등학교 축제 레크리에이션', c: 'school' },
-    { id: 'JoZbZNBtKjY', t: '청소년 행사 레크리에이션 — 대동놀이', c: 'school', s: true },
-    { id: 'HeRBY4SNQaQ', t: '청소년 축제 떼창', c: 'school', s: true },
-    { id: 'n_Q_zNMjNW8', t: '공무원 워크숍, 분위기가 바뀌는 순간', c: 'gov', s: true },
+    { id: '3KId3zPRN_A', t: '상계1동 주민축제 — 상1하나로 한마당 (기획 · 장비 · 진행)', c: 'gov' },
+    { id: 'EAbiZJNvvV4', t: '상계3·4동 주민축제 — 어울림 한마당 (기획 · 장비 · 진행)', c: 'gov' },
+    { id: 'Vkgo57l1Bfg', t: '상계2동 주민축제 — 원터마을문화축제 (기획 · 장비 · 진행)', c: 'gov' },
     { id: 'Qxjkq8KKn8g', t: '국공립 어린이집 보육인 대회', c: 'gov', s: true },
-    { id: 'zJZkxKNJsGg', t: '서울지구 회원대회 전체 진행', c: 'gov' },
-    { id: 'NKChmjzaU-8', t: '소극적인 참가자도 적극적으로 — 참여형 진행', c: 'gov' },
-    { id: '5vd6DY4euCU', t: '남성 참가자들의 자발적인 댄스', c: 'gov' },
-    { id: 'jHJ-0PXOVUI', t: '10대부터 80대까지 함께 즐기는 캠프', c: 'gov' },
-    { id: '4gv95zFG4GU', t: '임원이 노래하면 생기는 일', c: 'corp' },
-    { id: 'sEcArfuz-XU', t: '보험회사 행사 — 하이라이트 댄스 신고식', c: 'corp', s: true },
-    { id: 'T8aOXlwAS2I', t: '보험회사 행사 — 단체 아파트 게임', c: 'corp', s: true },
-    { id: 'HPlsIC13qKQ', t: '보험회사 여성 조직 행사 — 마지막 하이라이트', c: 'corp', s: true },
-    { id: 'xMtX37708TA', t: '영업 조직 제주도 워크숍 — 노래방 레크리에이션', c: 'corp', s: true },
-    { id: 'hHGcPma4fCE', t: '영업 조직 대관 행사 진행', c: 'corp', s: true },
-    { id: 'qosb2fdEysU', t: '어린이집 선생님 해외 연수 레크리에이션', c: 'abroad' },
-    { id: '3SQJGKG5Ycc', t: '동남아 해외 초대 행사 — 단독 대관 파티', c: 'abroad' },
-    { id: 'WsNublJEim4', t: '크루즈 선상 파티 진행', c: 'abroad' },
-    { id: 'ITQsUAIYQUA', t: '해외 행사, 함께 즐기는 참여형 진행', c: 'abroad' },
-    { id: 'WR8B5auMXZ4', t: '한국프로골프연맹 스포츠 대회 총괄 진행', c: 'ceo' },
-    { id: 'hdaEng6joyA', t: '골프대회 시상식 레크리에이션', c: 'ceo' },
-    { id: '0nQdUndpGdQ', t: '최고경영자과정 워크숍 레크리에이션', c: 'ceo' },
-    { id: 'YmwLSZ9uOaA', t: '소규모 인원도 즐겁게', c: 'ceo' }
+    { id: 'n_Q_zNMjNW8', t: '공무원 워크숍, 분위기가 바뀌는 순간', c: 'gov', s: true },
+    { id: 'aO4i56pN9jI', t: '학예회 끝나고 불이 꺼지면 — 디스코 타임', c: 'school', s: true },
+    { id: 'TXIOv8rgoJ8', t: '조명 켜지자 모두 스탠딩 — 수학여행 레크리에이션', c: 'school', s: true },
+    { id: 'eeLEoHrRMF8', t: '고등학교 레크리에이션 — 춤과 응원', c: 'school' },
+    { id: 'Y9aFsYtwrqM', t: '청소년 행사 — 댄스 & 합창', c: 'school' },
+    { id: 'EftCT64aOAw', t: '수학여행 350명 떼창', c: 'school', s: true },
+    { id: 'nqRhVqQhmn8', t: '기업 체육대회 하이라이트', c: 'sports' },
+    { id: 'L2EL8vwy5cc', t: '중학교 체육대회 · 대동놀이 하이라이트', c: 'sports' },
+    { id: 'ThmYlwNnXlQ', t: '금융회사 체육대회', c: 'sports' },
+    { id: '2GSlY8UPsAk', t: '기업 체육대회 & 워크숍', c: 'sports' },
+    { id: 'wHW-2wgG32E', t: '몸빼바지 달리기 계주 하이라이트', c: 'sports', s: true },
+    { id: 'RjdXPZvBRF0', t: '초등학교 운동회 · 대동놀이 하이라이트', c: 'sportsday' },
+    { id: 'a0pbudpjBFY', t: '온 가족이 손잡고 — 유치원 가족 운동회', c: 'sportsday', s: true },
+    { id: 'Vl_Ye_uxJgI', t: '청팀 백팀 응원전 — 초등학교 운동회', c: 'sportsday', s: true },
+    { id: 'xV-iV1XEVPU', t: '운동회 대동놀이 댄스 타임', c: 'sportsday' },
+    { id: 'VI1fjwWhiyw', t: '3일 동안 진행한 실내 운동회 (학년 청백 대항전)', c: 'sportsday' },
+    { id: '_Lo2yS8CG0c', t: '운동회 하이라이트 대동놀이 — 떼창', c: 'sportsday' },
+    { id: 'GBgIQj8iRqY', t: '회사 송년회 — 처음부터 끝까지', c: 'corp' },
+    { id: 'W-4P_qAYZUQ', t: '전원 응원봉 번쩍 — 회사 송년회', c: 'corp', s: true },
+    { id: 'QpTONYMqceM', t: '한화손해보험 매니저 신년회', c: 'corp' },
+    { id: '7LKBtDztj3s', t: '노래 시작되자 전원 기립 — 회사 송년회', c: 'corp', s: true },
+    { id: 'bFtKKUZEgJ4', t: '남이섬 기업 초대 행사 — 디스코 타임 · 대동놀이', c: 'corp' },
+    { id: '5qubTOPNR1k', t: '기업행사 오프닝 — 기획 · 영상 · 연출', c: 'corp' },
+    { id: 'NDNnrQJF7oc', t: '호치민 · 무이네 해외 행사 하이라이트', c: 'abroad' },
+    { id: 'Y-yJqvtdULI', t: '호치민 사이공 강 선상 파티', c: 'abroad' },
+    { id: 'OEVB78cYQRI', t: '무이네 리조트 갈라 디너', c: 'abroad' },
+    { id: 'I-ocQGKW26Q', t: '방콕 · 파타야 해외 행사 하이라이트', c: 'abroad' },
+    { id: '0n__6dGL3dM', t: '코타키나발루 초대 행사 하이라이트', c: 'abroad' },
+    { id: 'P_cGSFXpq9w', t: '해외 연수의 밤 — 배 위에서도 연회장에서도', c: 'abroad', s: true },
+    { id: '9OIc36SVovA', t: '총동문회 한마음 체육대회', c: 'ceo' },
+    { id: 'yo5dU3rtGu4', t: '창립기념식 · 회원대회', c: 'ceo' },
+    { id: 'jqtQhuqhSKU', t: '동문 송년의 밤 — 가발 쓰고 춤판', c: 'ceo', s: true },
+    { id: 'JIqo4EcOT9k', t: '건축 최고위과정 총동문 봄 야유회', c: 'ceo' }
   ];
 
   /* 공지사항 — 맨 앞에 한 줄 추가하면 대문 · 공지 페이지에 바로 뜬다. n: true = NEW 표시, pin: true = 상단 고정 */
@@ -433,6 +423,32 @@
     var h = location.hash.replace('#', ''); tb.forEach(function (b, i) { if (b.getAttribute('data-t') === h) show(i); });
   }
 
+  /* ---------- 문의 버튼 누른 수 ----------
+     전화 · 카톡 · 톡톡 · 문의 · 견적 버튼을 누르면 계약 서버에 「어느 버튼 · 어느 페이지」만 보낸다.
+     이름 · 전화번호 · IP 같은 개인정보는 보내지 않는다. 대표님은 견적서 관리자 화면에서 숫자를 본다. */
+  var HIT_SERVER = 'https://script.google.com/macros/s/AKfycbwm8qkj9FgIwX3NOJiLdkTwJp8F8ncf1UwRqn-XJMg2HYXIOYBuZjleIiUt_J2DvL1O/exec';
+  function hit(k) {
+    if (!HIT_SERVER || /^(localhost|127\.)/.test(location.hostname) || /[?&](admin|preview)=1/.test(location.search)) return;
+    var body = JSON.stringify({ action: 'hit', k: k, p: location.pathname });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(HIT_SERVER, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
+    } catch (e) {}
+    try { fetch(HIT_SERVER, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); } catch (e) {}
+  }
+  window.healingHit = hit;
+  /* 방문 수(쪽마다 한 번) — 블로그 쪽은 visit.js를 직접 불러온다 */
+  (function () { var s = document.createElement('script'); s.src = '/assets/visit.js'; s.defer = true; document.head.appendChild(s); })();
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/^tel:/i.test(h)) hit('전화');
+    else if (/kakao\.com/i.test(h)) hit('카카오톡');
+    else if (/talk\.naver\.com/i.test(h)) hit('네이버톡톡');
+    else if (/(^|\/)contact\.html/i.test(h)) hit('문의하기');
+    else if (/(^|\/)quote\.html/i.test(h) && !/(^|\/)quote\.html/i.test(location.pathname)) hit('자동견적');
+  }, true);
+
   /* ---------- 문의 보내기 ---------- */
   function isMobile() { return /iPhone|iPad|Android/i.test(navigator.userAgent); }
   function send(text, data, done) {
@@ -460,6 +476,7 @@
       if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { alert('이메일 주소를 다시 확인해 주세요.'); form.elements.email.focus(); return; }
       if (!d.name || !d.tel) { alert('성함과 연락처는 꼭 적어 주세요.'); (d.name ? form.elements.tel : form.elements.name).focus(); return; }
       var ag = $('input[name=agree]', form); if (ag && !ag.checked) { alert('개인정보 수집 · 이용에 동의해 주세요.'); ag.focus(); return; }
+      hit('문의폼보내기');
       var text = '[' + COMPANY + ' 견적문의]\n성함: ' + d.name + '\n연락처: ' + d.tel + '\n이메일: ' + (d.email || '-') + '\n행사 종류: ' + (d.type || '-') + '\n날짜: ' + (d.date || '-') + '\n지역: ' + (d.region || '-') + '\n인원: ' + (d.people || '-') + (d.ref ? '\n알게 된 곳: ' + d.ref : '') + (d.msg ? '\n요청: ' + d.msg : '');
       /* 대표님용 「견적 짜기」 바로가기 — 손님이 적은 내용이 견적 화면(관리자)에 미리 채워진다. 순서: 기관·이름·전화·이메일·행사명·날짜·장소·인원·메모 */
       if (FORM_ENDPOINT) {
