@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T11:21:09.667Z",
+ "updated": "2026-12-21T11:21:55.328Z",
  "categories": [
   {
    "slug": "school",
@@ -11,7 +11,7 @@
    "slug": "corp",
    "name": "기업 · 단체 워크숍",
    "desc": "",
-   "count": 365
+   "count": 370
   },
   {
    "slug": "fest",
@@ -27,6 +27,61 @@
   }
  ],
  "photos": [
+  {
+   "path": "photos/corp/20261210-z83e-005.jpg",
+   "cat": "corp",
+   "event": "2026 금융회사 해외 워크숍",
+   "date": "2026-12-10",
+   "place": "베트남 다낭",
+   "caption": "2026 금융회사 해외 워크숍",
+   "desc": "",
+   "thumb": "photos/_cover/20261210-z83e-sq.jpg",
+   "cover": "photos/_cover/20261210-z83e-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261210-z83e-004.jpg",
+   "cat": "corp",
+   "event": "2026 금융회사 해외 워크숍",
+   "date": "2026-12-10",
+   "place": "베트남 다낭",
+   "caption": "2026 금융회사 해외 워크숍",
+   "desc": "",
+   "thumb": "photos/_cover/20261210-z83e-sq.jpg",
+   "cover": "photos/_cover/20261210-z83e-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261210-z83e-003.jpg",
+   "cat": "corp",
+   "event": "2026 금융회사 해외 워크숍",
+   "date": "2026-12-10",
+   "place": "베트남 다낭",
+   "caption": "2026 금융회사 해외 워크숍",
+   "desc": "",
+   "thumb": "photos/_cover/20261210-z83e-sq.jpg",
+   "cover": "photos/_cover/20261210-z83e-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261210-z83e-002.jpg",
+   "cat": "corp",
+   "event": "2026 금융회사 해외 워크숍",
+   "date": "2026-12-10",
+   "place": "베트남 다낭",
+   "caption": "2026 금융회사 해외 워크숍",
+   "desc": "",
+   "thumb": "photos/_cover/20261210-z83e-sq.jpg",
+   "cover": "photos/_cover/20261210-z83e-wide.jpg"
+  },
+  {
+   "path": "photos/corp/20261210-z83e-001.jpg",
+   "cat": "corp",
+   "event": "2026 금융회사 해외 워크숍",
+   "date": "2026-12-10",
+   "place": "베트남 다낭",
+   "caption": "2026 금융회사 해외 워크숍",
+   "desc": "",
+   "thumb": "photos/_cover/20261210-z83e-sq.jpg",
+   "cover": "photos/_cover/20261210-z83e-wide.jpg"
+  },
   {
    "path": "photos/fest/20261205-l53o-005.jpg",
    "cat": "fest",
