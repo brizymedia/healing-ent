@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-21T11:21:55.328Z",
+ "updated": "2026-12-21T11:22:42.064Z",
  "categories": [
   {
    "slug": "school",
    "name": "학교행사",
    "desc": "",
-   "count": 259
+   "count": 264
   },
   {
    "slug": "corp",
@@ -27,6 +27,61 @@
   }
  ],
  "photos": [
+  {
+   "path": "photos/school/20261215-e10m-005.jpg",
+   "cat": "school",
+   "event": "2026 고등학교 팀빌딩 특강",
+   "date": "2026-12-15",
+   "place": "",
+   "caption": "2026 고등학교 팀빌딩 특강",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-e10m-sq.jpg",
+   "cover": "photos/_cover/20261215-e10m-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261215-e10m-004.jpg",
+   "cat": "school",
+   "event": "2026 고등학교 팀빌딩 특강",
+   "date": "2026-12-15",
+   "place": "",
+   "caption": "2026 고등학교 팀빌딩 특강",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-e10m-sq.jpg",
+   "cover": "photos/_cover/20261215-e10m-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261215-e10m-003.jpg",
+   "cat": "school",
+   "event": "2026 고등학교 팀빌딩 특강",
+   "date": "2026-12-15",
+   "place": "",
+   "caption": "2026 고등학교 팀빌딩 특강",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-e10m-sq.jpg",
+   "cover": "photos/_cover/20261215-e10m-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261215-e10m-002.jpg",
+   "cat": "school",
+   "event": "2026 고등학교 팀빌딩 특강",
+   "date": "2026-12-15",
+   "place": "",
+   "caption": "2026 고등학교 팀빌딩 특강",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-e10m-sq.jpg",
+   "cover": "photos/_cover/20261215-e10m-wide.jpg"
+  },
+  {
+   "path": "photos/school/20261215-e10m-001.jpg",
+   "cat": "school",
+   "event": "2026 고등학교 팀빌딩 특강",
+   "date": "2026-12-15",
+   "place": "",
+   "caption": "2026 고등학교 팀빌딩 특강",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-e10m-sq.jpg",
+   "cover": "photos/_cover/20261215-e10m-wide.jpg"
+  },
   {
    "path": "photos/corp/20261210-z83e-005.jpg",
    "cat": "corp",
