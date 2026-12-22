@@ -240,6 +240,7 @@
     "height": 360,
     "frameCount": 3,
     "durationMs": 4500,
-    "loop": false
+    "loop": false,
+    "note": "사진 3장을 1.5초씩 보여 주는 4.5초·1회 재생 슬라이드입니다."
   }
 }
