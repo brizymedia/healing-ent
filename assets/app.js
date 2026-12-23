@@ -186,7 +186,14 @@
       var f = b.getAttribute('data-f');
       $$('#vgrid .vcard').forEach(function (c) { c.hidden = f !== 'all' && c.getAttribute('data-c') !== f; });
     });
-    var vh = location.hash.replace('#', ''), vb = vh && vf.querySelector('[data-f="' + vh + '"]'); if (vb) vb.click();
+    var vh = location.hash.replace('#', ''), vb = vh && vf.querySelector('[data-f="' + vh + '"]');
+    if (vb) {
+      vb.click();
+      // 명함 등에서 video.html#corp 로 들어오면 고른 분야 영상 목록이 바로 보이게 내려 줌(위 고정 머리글 높이만큼 띄움)
+      var vgo = function () { var hd = document.querySelector('header'), off = hd && getComputedStyle(hd).position.match(/fixed|sticky/) ? hd.offsetHeight : 0; window.scrollTo(0, vf.getBoundingClientRect().top + window.pageYOffset - off - 12); vf.scrollLeft = Math.max(0, vb.offsetLeft - vf.offsetLeft - 16); };
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      setTimeout(vgo, 50); window.addEventListener('load', function () { setTimeout(vgo, 50); });
+    }
   }
 
   /* ---------- 행사 분류 (영상 분류 VCATS 와 같은 이름으로 갤러리 · 행사 이야기도 나눔) ----------

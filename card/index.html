@@ -61,6 +61,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-off
 .fields dd b{font-size:30px;line-height:1.1;font-weight:900;color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .fields dd b.o{color:var(--orange)}
 .fields .wide{grid-column:1/-1}
+.nw{white-space:nowrap}
 
 /* 절취선 */
 .tear{position:relative;height:24px;background:var(--paper)}
@@ -166,8 +167,8 @@ footer p{margin:2px 0}
     <dl class="fields">
       <div><dt>경력</dt><dd><b>20</b>년</dd></div>
       <div><dt>진행</dt><dd><b class="o">3,000</b>회 이상</dd></div>
-      <div class="wide"><dt>분야</dt><dd>기업 · 학교 · 지자체 · 총동문회 행사 기획 · 진행</dd></div>
-      <div class="wide"><dt>한 번에</dt><dd>축제 기획 · 장비 · 세팅 · 진행까지</dd></div>
+      <div class="wide"><dt>분야</dt><dd><span class="nw">기업 ·</span> <span class="nw">학교 ·</span> <span class="nw">지자체 ·</span> <span class="nw">총동문회</span> <span class="nw">행사 기획 · 진행</span></dd></div>
+      <div class="wide"><dt>한 번에</dt><dd><span class="nw">축제 기획 ·</span> <span class="nw">장비 ·</span> <span class="nw">세팅 ·</span> <span class="nw">진행까지</span></dd></div>
     </dl>
 
     <div class="tear" aria-hidden="true"><i></i></div>
@@ -192,7 +193,7 @@ footer p{margin:2px 0}
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3z"/></svg>
           카카오톡 상담
         </a>
-        <a class="btn ghost" href="sms:+821056202153">문자 보내기</a>
+        <a class="btn ghost" href="sms:+821056202153" data-sms>문자 보내기</a>
         <a class="btn ghost" href="mailto:leehh2153@gmail.com">이메일 보내기</a>
       </div>
       <p class="hint">날짜 · 인원 · 장소만 알려 주시면 진행 가능 여부부터 확인해 드립니다.</p>
@@ -203,7 +204,7 @@ footer p{margin:2px 0}
     <h2>분야별 영상 <small>보고 싶은 행사를 누르세요</small></h2>
     <ol class="order">
       <li class="main"><a href="https://www.healingenter.co.kr/video.html#plan" target="_blank" rel="noopener"><span class="n">01</span><span><b>축제 · 행사 기획</b><small>시장 축제 · 동 축제 · 기념식</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
-      <li><a href="https://www.healingenter.co.kr/video.html#corp" target="_blank" rel="noopener"><span class="n">02</span><span><b>기업 행사</b><small>워크숍 · 송년회 · 초대 행사</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+      <li><a href="https://www.healingenter.co.kr/video.html#corp" target="_blank" rel="noopener"><span class="n">02</span><span><b>기업 행사</b><small>신년회 · 시무식 · 워크숍 · 송년회</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
       <li><a href="https://www.healingenter.co.kr/video.html#sports" target="_blank" rel="noopener"><span class="n">03</span><span><b>체육대회</b><small>50명부터 2,000명까지</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
       <li><a href="https://www.healingenter.co.kr/video.html#gov" target="_blank" rel="noopener"><span class="n">04</span><span><b>지자체 · 관공서</b><small>회원 대회 · 공무원 행사</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
       <li><a href="https://www.healingenter.co.kr/video.html#school" target="_blank" rel="noopener"><span class="n">05</span><span><b>학교 · 수학여행</b><small>레크리에이션 · 학교 축제</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
@@ -215,7 +216,7 @@ footer p{margin:2px 0}
 
   <section class="block">
     <h2>함께한 곳</h2>
-    <p class="plain">한화생명 · 농협 · SKT · 노원구 · 동대문구 · GTX-A · 철도청</p>
+    <p class="plain"><span class="nw">한화생명 ·</span> <span class="nw">농협 ·</span> <span class="nw">SKT ·</span> <span class="nw">노원구 ·</span> <span class="nw">동대문구 ·</span> <span class="nw">GTX-A</span></p>
     <p class="note">세계거리춤축제 · 청량리종합시장 축제를 기획 · 진행했습니다.</p>
   </section>
 
@@ -226,9 +227,9 @@ footer p{margin:2px 0}
         <span class="tag">기획부터 한 번에</span>
         <h3>축제 · 공공 행사</h3>
         <p class="strong">기획 · 장비 · 세팅 · 진행을 한 곳에서 맡습니다.</p>
-        <p>세계거리춤축제 · 청량리종합시장 축제 · 노원 달빛 야시장 · 노원 가족문화예술제 · 상계동 축제</p>
+        <p><span class="nw">세계거리춤축제 ·</span> <span class="nw">청량리종합시장 축제 ·</span> <span class="nw">노원 달빛 야시장 ·</span> <span class="nw">노원 가족문화예술제 ·</span> <span class="nw">상계동 축제</span></p>
       </li>
-      <li><h3>기업 행사</h3><p>체육대회 · 워크숍 · 팀빌딩 · 송년회 · 기념식 · 해외 포상여행</p></li>
+      <li><h3>기업 행사</h3><p>신년회 · 시무식 · 체육대회 · 워크숍 · 팀빌딩 · 송년회 · 기념식 · 해외 포상여행</p></li>
       <li><h3>학교 · 청소년 행사</h3><p>운동회 · 수학여행 레크리에이션 · 학교 축제 · 졸업식</p></li>
       <li><h3>총동문회 · 최고경영자과정</h3><p>기념식 · 체육대회 · 송년의 밤</p></li>
     </ul>
@@ -268,7 +269,7 @@ footer p{margin:2px 0}
 
 <nav class="bar" aria-label="바로 연락하기"><div>
   <a class="c" href="tel:+821056202153">전화</a>
-  <a href="sms:+821056202153">문자</a>
+  <a href="sms:+821056202153" data-sms>문자</a>
   <a class="k" href="https://open.kakao.com/me/vvipevent" target="_blank" rel="noopener">카톡</a>
   <a href="https://www.healingenter.co.kr/quote.html" target="_blank" rel="noopener">견적</a>
 </div></nav>
@@ -295,6 +296,10 @@ footer p{margin:2px 0}
   }
   document.getElementById('shareBtn').addEventListener('click',share);
   document.getElementById('shareBtn2').addEventListener('click',share);
+  // 문자: 날짜·인원·장소 칸을 미리 채움. 아이폰은 &body=, 안드로이드는 ?body= 를 씀
+  var body=encodeURIComponent('[행사 문의]\n행사 날짜: \n인원: \n장소: \n'),
+      ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  document.querySelectorAll('[data-sms]').forEach(function(a){a.href='sms:+821056202153'+(ios?'&':'?')+'body='+body});
 })();
 </script>
 </body>
