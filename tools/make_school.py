@@ -169,6 +169,10 @@ def main_html():
         '<article class="rv d1"><b>안전 자격</b><p>국민안전교육 전문인력, 심폐소생술 · 자동심장충격기(CPR · AED), 수상구조원, 현장체험학습 안전교육 과정 수료.</p></article>'
         '<article class="rv d2"><b>장비 직접 보유</b><p>에어바운스 · 음향 · 게임도구 · 만국기 · 천막을 직접 갖고 있어 진행과 장비를 한 번에 준비합니다.</p></article>'
         '</div></div></section>'
+        # 영상 (id 는 assets/app.js VIDEOS 에 있는 것만 — 없는 id 는 화면에서 빠진다)
+        '<section class="sec" id="videos"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Videos</p><h2>영상으로 보는 <em>수학여행 · 수련회 레크리에이션</em></h2></div>'
+        '<a class="more" href="video.html#school">학교 행사 영상 전체' + ARROW + '</a></div>'
+        '<div class="vgrid v3 rv" data-vlist="TXIOv8rgoJ8,RkjZ2NdhWkU,oD5ZcQDxndI,mcvvby0HiW4,EftCT64aOAw,DMWRK0NsyvY"></div></div></section>'
         # 현장
         '<section class="sec sky"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Event stories</p><h2>실제 <em>학교 현장</em></h2></div>'
         '<a class="more" href="stories/index.html">행사 이야기 전체' + ARROW + '</a></div><div class="scards">' + st + '</div></div></section>'

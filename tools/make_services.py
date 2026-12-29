@@ -543,7 +543,7 @@ V2 = {
             ('https://raw.githubusercontent.com/brizymedia/healing-ent/photos/photos/school/20260930-9w3c-001.jpg', '만국기 아래 줄지어 선 학생들과 큰 공, 에어 도구', '분위기'),
             ('https://raw.githubusercontent.com/brizymedia/healing-ent/photos/photos/school/20261014-edqi-001.jpg', '팔을 머리 위로 올리는 학생들의 단체 동작', '참여'),
         ],
-        videos='_Lo2yS8CG0c,okgRprbXDwI,VI1fjwWhiyw',
+        videos='RjdXPZvBRF0,_Lo2yS8CG0c,VI1fjwWhiyw',
         stats=[('2006년부터', '20년'), ('누적 행사', '3,000회 이상'), ('장비', '직접 보유'), ('마무리', '대동놀이')],
         reviews=[],   # 실제로 받은 감사 문자(허락 받은 것)만 넣는다. 비어 있으면 칸을 만들지 않는다.
     ),
@@ -571,7 +571,7 @@ V2 = {
             (RAW + 'corp/20250917-i6of-005.jpg', '금융 기업 컨벤션, 무대 위 진행과 팔을 올린 객석', '참여'),
             (RAW + 'corp/20251101-ay9n-004.jpg', '원탁 객석 양쪽 벽에 화면을 둔 회원대회 연회장', '큰 연회장도?'),
         ],
-        videos='4gv95zFG4GU,hdaEng6joyA,NKChmjzaU-8',
+        videos='GBgIQj8iRqY,W-4P_qAYZUQ,jqtQhuqhSKU',
         stats=[('2006년부터', '20년'), ('누적 행사', '3,000회 이상'), ('진행', '식순 + 레크'), ('장비', '음향 · 조명 보유')],
         reviews=[],
     ),
@@ -599,7 +599,7 @@ V2 = {
             (RAW + 'corp/20251115-i3cc-001.jpg', '원형 천을 함께 잡고 파란 공과 빨간 공을 띄우는 두 팀', '팀끼리 협동할까?'),
             (RAW + 'corp/20260422-f094-005.jpg', '낮은 무대 위에서 소품을 들고 팔을 올린 참가자들', '분위기'),
         ],
-        videos='Ak_muW7V_4I,f_rJmpxNNw0,JIqo4EcOT9k',
+        videos='nqRhVqQhmn8,ThmYlwNnXlQ,JIqo4EcOT9k',
         stats=[('2006년부터', '20년'), ('누적 행사', '3,000회 이상'), ('영업조직 체육대회', '100회 이상'), ('마무리', '대동놀이')],
         reviews=[],
     ),
@@ -627,7 +627,7 @@ V2 = {
             (RAW + 'school/20260514-y250-005.jpg', '카펫 위 빈 가운데를 둘러앉은 레크리에이션 모둠', '자연스럽게 섞일까?'),
             (RAW + 'corp/20251101-ay9n-001.jpg', '회원대회 현수막 앞 단체 사진과 붉은 무대 앞 통로', '분위기'),
         ],
-        videos='0Li2oNlEELo,zJZkxKNJsGg,NKChmjzaU-8',
+        videos='0Li2oNlEELo,yo5dU3rtGu4,GBgIQj8iRqY',
         stats=[('2006년부터', '20년'), ('누적 행사', '3,000회 이상'), ('자격', '레크 지도자 1급'), ('진행', '사회 + 레크')],
         reviews=[],
     ),
@@ -655,7 +655,7 @@ V2 = {
             (RAW + 'school/20250905-vcrd-005.jpg', '사람들이 허리 높이로 함께 든 초록 · 흰색 대형 공기 기구', '여럿이 함께 즐길까?'),
             (RAW + 'fest/20261024-0zal-004.jpg', '축제 입구 도로 위 캐릭터 에어 구조물과 이동식 펜스', '출입 동선은 정리할까?'),
         ],
-        videos='Ywjebe5nY3Q,fJmBNfOrNa4,nKUrLrdDmI8',
+        videos='xkU8s19CmC8,s3PcFC81jaA,nKUrLrdDmI8',
         stats=[('장비', '직접 보유'), ('어린이날 놀이 존', '2023~26'), ('대여', '진행 포함 · 장비만'), ('본사', '서울 노원')],
         reviews=[],
     ),
@@ -683,7 +683,7 @@ V2 = {
             (RAW + 'corp/20250927-4nmu-003.jpg', '점수 원이 인쇄된 흰 매트와 한쪽에 선 참가자들', '팀별 활동도 준비할까?'),
             (RAW + 'corp/20260511-tfip-003.jpg', '파란빛이 비치는 실내에서 테이블 주변으로 팔을 뻗은 참가자들', '분위기'),
         ],
-        videos='0nQdUndpGdQ,n_Q_zNMjNW8,xMtX37708TA',
+        videos='n_Q_zNMjNW8,2GSlY8UPsAk,bFtKKUZEgJ4',
         stats=[('2006년부터', '20년'), ('누적 행사', '3,000회 이상'), ('초대 워크숍', '100회 이상'), ('소속', '팀빌딩 MC협회')],
         reviews=[],
     ),
@@ -739,7 +739,7 @@ V2 = {
             (RAW + 'school/20251017-ojms-002.jpg', '가족 힐링운동회 현수막과 본부석 표지, 테이블 위 물품', '준비'),
             (RAW + 'school/20251017-2yyv-005.jpg', '유치원 가족 운동회, 파란 조끼 차림 사람들과 맞은편에서 손을 든 가족들', '분위기'),
         ],
-        videos='Qxjkq8KKn8g,qosb2fdEysU,vH9JHKMx8XY',
+        videos='5rcHe3y3VXw,xkU8s19CmC8,Qxjkq8KKn8g',
         stats=[('2006년부터', '20년'), ('보육인 대회 3년간', '1,500명'), ('장비', '직접 보유'), ('마무리', '대동놀이')],
         reviews=[],
     ),
@@ -767,7 +767,8 @@ V2 = {
             (RAW + 'school/20261030-0lms-009.jpg', '밤에 빛줄기가 뻗는 학교 축제 무대와 앞에 모인 관객', '분위기'),
             (RAW + 'school/20261001-n0at-003.jpg', '무대 위 고깔 앞에 몸을 낮추고 나란히 선 참가자들', '직접 무대에 설까?'),
         ],
-        videos='EftCT64aOAw,DMWRK0NsyvY,YkgquM92_pk',
+        videos='TXIOv8rgoJ8,RkjZ2NdhWkU,oD5ZcQDxndI,mcvvby0HiW4,EftCT64aOAw,DMWRK0NsyvY',
+        videos_name='수학여행 · 수련회 레크리에이션', videos_href='video.html#school',
         stats=[('2006년부터', '20년'), ('누적 행사', '3,000회 이상'), ('대표 MC 전공', '청소년복지'), ('마무리', '대동놀이')],
         reviews=[],
     ),
@@ -857,7 +858,7 @@ def v2_main(p, v, hd_img, stories, answer, flow, choose, proof, prog, cards, blo
             + '<section class="sec tint"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Why us</p><h2>' + v['vs'] + ' <em>다른 점</em></h2></div><p>' + v['who'] + ' 가장 많이 걱정하시는 것부터 바꿨습니다.</p></div>' + diff + '</div></section>'
             + '<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Before you ask</p><h2>묻기 전에 <em>먼저 답합니다</em></h2></div><p>상담 때 가장 많이 받는 질문입니다.</p></div>' + worry + '</div></section>'
             + ('<section class="sec sky"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Real photos</p><h2>실제 <em>현장 사진</em></h2></div><p>꾸민 사진이 아니라 우리가 진행한 실제 현장입니다.</p></div>' + gal + '</div></section>' if v['gallery'] else '')
-            + ('<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Videos</p><h2>영상으로 보는 <em>' + v['name'] + '</em></h2></div><a class="more" href="video.html">영상 전체' + M.ARROW + '</a></div><div class="vgrid v3 rv" data-vlist="' + v['videos'] + '"></div></div></section>' if v.get('videos') else '')
+            + ('<section class="sec"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">Videos</p><h2>영상으로 보는 <em>' + v.get('videos_name', v['name']) + '</em></h2></div><a class="more" href="' + v.get('videos_href', 'video.html') + '">영상 전체' + M.ARROW + '</a></div><div class="vgrid v3 rv" data-vlist="' + v['videos'] + '"></div></div></section>' if v.get('videos') else '')
             + answer
             + ('<section class="sec sky"><div class="wrap"><div class="sh rv"><div><p class="eyebrow">What we do</p><h2>무엇을 <em>맡나요</em></h2></div><p>필요한 것만 골라 맡기셔도 됩니다.</p></div><div class="more-svc">'
                + ''.join('<article class="rv d%d"><b>%s</b><p>%s</p></article>' % (i % 3, E(a), E(b)) for i, (a, b) in enumerate(p['includes'])) + '</div></div></section>' if v.get('show_includes') else '')

@@ -19,7 +19,9 @@
   var KAKAO_URL = 'https://open.kakao.com/me/vvipevent';
 
   /* 유튜브 영상 — 리틀리(litt.ly/healingmc)의 영상 레퍼런스를 옮김.
-     id: 유튜브 영상 주소의 11자리, s: true = 쇼츠(세로), c: 분류(VCATS 의 키). 맨 앞에 넣으면 먼저 보인다. */
+     id: 유튜브 영상 주소의 11자리, s: true = 쇼츠(세로), c: 분류(VCATS 의 키). 맨 앞에 넣으면 먼저 보인다.
+     주의: 여기서 영상을 빼면 data-vlist 에 그 id 를 쓰는 페이지(서비스 페이지 · 학교 행사관 · 대문 · tools/make_services.py)도 같이 바꾼다.
+     목록에 없는 id 는 화면에서 말없이 빠진다(2026-12-21 에 서비스 페이지 8곳이 이렇게 비었음). */
   var PROMO_ID = 'bIoatdv9iYw';   // 힐링엔터 홍보영상 — 대문 · 영상 페이지 맨 위
   var VCATS = { school: '학교행사 · 수학여행', sportsday: '명랑 운동회', sports: '체육대회', corp: '기업행사', gov: '지자체 · 관공서', abroad: '해외 행사', ceo: '최고경영자과정 · 동문회 · 골프', plan: '축제 · 행사 기획' };
   var VIDEOS = [
@@ -34,17 +36,24 @@
     { id: 'Vkgo57l1Bfg', t: '상계2동 주민축제 — 원터마을문화축제 (기획 · 장비 · 진행)', c: 'gov' },
     { id: 'Qxjkq8KKn8g', t: '국공립 어린이집 보육인 대회', c: 'gov', s: true },
     { id: 'n_Q_zNMjNW8', t: '공무원 워크숍, 분위기가 바뀌는 순간', c: 'gov', s: true },
-    { id: 'aO4i56pN9jI', t: '학예회 끝나고 불이 꺼지면 — 디스코 타임', c: 'school', s: true },
     { id: 'TXIOv8rgoJ8', t: '조명 켜지자 모두 스탠딩 — 수학여행 레크리에이션', c: 'school', s: true },
+    { id: 'RkjZ2NdhWkU', t: '수련회 밤, 강당이 클럽이 되는 순간 — 디스코 타임', c: 'school', s: true },
+    { id: 'oD5ZcQDxndI', t: '수학여행 밤, 무대는 우리가 채웁니다 — 장기자랑', c: 'school', s: true },
+    { id: 'mcvvby0HiW4', t: '수학여행 마지막 밤, 강당이 클럽이 됩니다', c: 'school', s: true },
+    { id: 'EftCT64aOAw', t: '수학여행 350명 떼창', c: 'school', s: true },
+    { id: 'DMWRK0NsyvY', t: '수학여행 레크리에이션 — 대학 축제 같은 밤', c: 'school' },
+    { id: 'aO4i56pN9jI', t: '학예회 끝나고 불이 꺼지면 — 디스코 타임', c: 'school', s: true },
     { id: 'eeLEoHrRMF8', t: '고등학교 레크리에이션 — 춤과 응원', c: 'school' },
     { id: 'Y9aFsYtwrqM', t: '청소년 행사 — 댄스 & 합창', c: 'school' },
-    { id: 'EftCT64aOAw', t: '수학여행 350명 떼창', c: 'school', s: true },
     { id: 'nqRhVqQhmn8', t: '기업 체육대회 하이라이트', c: 'sports' },
     { id: 'L2EL8vwy5cc', t: '중학교 체육대회 · 대동놀이 하이라이트', c: 'sports' },
     { id: 'ThmYlwNnXlQ', t: '금융회사 체육대회', c: 'sports' },
     { id: '2GSlY8UPsAk', t: '기업 체육대회 & 워크숍', c: 'sports' },
     { id: 'wHW-2wgG32E', t: '몸빼바지 달리기 계주 하이라이트', c: 'sports', s: true },
+    { id: 's3PcFC81jaA', t: '말 달리자 — 에어 말 타고 달리는 주민 체육대회', c: 'sports', s: true },
     { id: 'RjdXPZvBRF0', t: '초등학교 운동회 · 대동놀이 하이라이트', c: 'sportsday' },
+    { id: '5rcHe3y3VXw', t: '어린이집 가족 운동회, 이렇게 진행해요', c: 'sportsday' },
+    { id: 'xkU8s19CmC8', t: '튜브 토끼 달리기 — 어린이집 가족 운동회', c: 'sportsday', s: true },
     { id: 'a0pbudpjBFY', t: '온 가족이 손잡고 — 유치원 가족 운동회', c: 'sportsday', s: true },
     { id: 'Vl_Ye_uxJgI', t: '청팀 백팀 응원전 — 초등학교 운동회', c: 'sportsday', s: true },
     { id: 'xV-iV1XEVPU', t: '운동회 대동놀이 댄스 타임', c: 'sportsday' },
@@ -54,7 +63,7 @@
     { id: 'W-4P_qAYZUQ', t: '전원 응원봉 번쩍 — 회사 송년회', c: 'corp', s: true },
     { id: 'QpTONYMqceM', t: '한화손해보험 매니저 신년회', c: 'corp' },
     { id: '7LKBtDztj3s', t: '노래 시작되자 전원 기립 — 회사 송년회', c: 'corp', s: true },
-    { id: 'bFtKKUZEgJ4', t: '남이섬 기업 초대 행사 — 디스코 타임 · 대동놀이', c: 'corp' },
+    { id: 'bFtKKUZEgJ4', t: '남이섬 회사 야유회 — 디스코 타임 · 대동놀이', c: 'corp' },
     { id: '5qubTOPNR1k', t: '기업행사 오프닝 — 기획 · 영상 · 연출', c: 'corp' },
     { id: 'NDNnrQJF7oc', t: '호치민 · 무이네 해외 행사 하이라이트', c: 'abroad' },
     { id: 'Y-yJqvtdULI', t: '호치민 사이공 강 선상 파티', c: 'abroad' },
