@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T11:29:25.381Z",
+ "updated": "2026-12-29T14:55:27.495Z",
  "categories": [
   {
    "slug": "school",
@@ -23,10 +23,21 @@
    "slug": "stage",
    "name": "무대 · 음향",
    "desc": "",
-   "count": 16
+   "count": 17
   }
  ],
  "photos": [
+  {
+   "path": "photos/stage/20261215-5vfc-001.jpg",
+   "cat": "stage",
+   "event": "2026 락락 콘서트",
+   "date": "2026-12-15",
+   "place": "서울 도봉",
+   "caption": "2026 락락 콘서트",
+   "desc": "",
+   "thumb": "photos/_cover/20261215-5vfc-sq.jpg",
+   "cover": "photos/_cover/20261215-5vfc-wide.jpg"
+  },
   {
    "path": "photos/stage/20261215-xmcc-005.jpg",
    "cat": "stage",
