@@ -413,11 +413,22 @@ ${관련.length ? `<section class="more"><h2>같이 보면 좋은 글</h2><div c
     writeFileSync(ll, t, 'utf8');
   }
 
-  /* ── rss.xml ── */
+  /* ── rss.xml — 네이버 권장대로 사진 주소가 든 본문 전체를 싣는다(2026-12-28).
+     크기 제한이 있어 최근 30편만 싣고(더 오래된 글은 sitemap.xml 에 있다), 주소는 모두 이 사이트 것만 둔다 ── */
+  const 피드그림 = (im) => `<p><img src="${사진주소(im.path)}" alt="${esc(im.alt)}"></p>\n<p>${인라인(im.caption)}</p>`;
+  const 피드글 = (p) => formatReadableHTML([
+    `<p>${인라인(p.lead)}</p>`,
+    피드그림(p.cover),
+    `<ul>${p.points.map((x) => `<li>${인라인(x)}</li>`).join('')}</ul>`,
+    ...p.sections.map((s) => [`<h2>${esc(s.h2)}</h2>`, ...s.blocks.map((b) => (b.img ? 피드그림(b.img) : 블록(b)))].join('\n')),
+    ...((p.faq || []).length ? ['<h2>자주 묻는 질문</h2>', ...p.faq.map((f) => `<h3>${esc(f.q)}</h3>\n<p>${인라인(f.a)}</p>`)] : []),
+  ].join('\n'), { style: false })
+    .replace(/ href="\//g, ` href="${SITE}/`)
+    .replace(/<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (m, u, t) => (u.startsWith(SITE + '/') ? `<a href="${u}">${t}</a>` : t));
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>${esc(BRAND)} 행사 준비 블로그</title><link>${SITE}/blog/</link><description>서울 노원 · 도봉 · 강북 등 서울 동북부와 의정부 · 남양주에서 행사를 준비하는 담당자를 위한 글</description><language>ko</language>
-${posts.slice(0, 50).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${글주소(p.slug)}</link><guid>${SITE}${글주소(p.slug)}</guid><description>${esc(p.description)}</description><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate></item>`).join('\n')}
+${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${글주소(p.slug)}</link><guid>${SITE}${글주소(p.slug)}</guid><description>${esc(피드글(p))}</description><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate></item>`).join('\n')}
 </channel></rss>
 `;
   writeFileSync(resolve(ROOT, 'rss.xml'), rss, 'utf8');
