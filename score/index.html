@@ -131,9 +131,10 @@ const KEY = 'eoullim-score-261230' + (ROOM ? ':r:' + ROOM : '');
 const DEF = () => ({
   title: '「어울림 한마당」 반 대항 체육대회',
   pts: [400, 300, 200, 200, 100, 100, 100, 100], ptsVer: 2,   // 12-30 대표님: 1등 400 · 2등 300 · 3~4등 200 · 5~8등 100
-  games: ['파도타고 폴짝폴짝', '대형 과녁 신발 양궁', '타이어 굴리기', '럭비공 릴레이', '고리 던지기 릴레이', '복불복 주사위 릴레이', '지구를 지켜라 챌린지', '체육관 프로그램 점수'],
-  cur: 'am', game: 0,
-  gmode: { 0: 'more', 1: 'more', 2: 'more', 3: 'more', 4: 'more', 5: 'more', 6: 'more', 7: 'score' }, mult: { 6: 2 }, v7: 1,   // 처음엔 모두 수량 입력(많을수록 1등) // 종목별 입력 방식: 없음 = 등수 직접, 'more' = 수량 많을수록 1등, 'less' = 수량 적을수록 1등(시간)
+  games: ['파도타고 폴짝폴짝', '대형 과녁 신발 양궁', '타이어 굴리기', '럭비공 릴레이', '고리 던지기 릴레이', '복불복 주사위 릴레이', '지구를 지켜라 챌린지', '체육관 프로그램 점수', '무궁화 꽃이 피었습니다'],
+  order: [8, 0, 1, 2, 3, 4, 5, 6, 7], mg: 1,   // 12-30 대표님 "무궁화넣어줘 1번": 보이는 순서. 저장 자리는 그대로
+  cur: 'am', game: 8,
+  gmode: { 0: 'more', 1: 'more', 2: 'more', 3: 'more', 4: 'more', 5: 'more', 6: 'more', 7: 'score', 8: 'rank' }, mult: { 6: 2 }, v7: 1,   // 처음엔 모두 수량 입력(많을수록 1등) // 종목별 입력 방식: 없음 = 등수 직접, 'more' = 수량 많을수록 1등, 'less' = 수량 적을수록 1등(시간)
   scope: 'all',         // 수량으로 등수를 매기는 범위: 'all' = 그 군 전체(1~8등), 'grp' = 같은 조 안에서
   ses: {
     am: { name: '오전 A군', cls: [['1반', 'A'], ['2반', 'A'], ['3반', 'A'], ['4반', 'A'], ['5반', 'B'], ['14반', 'B'], ['15반', 'B'], ['', 'B']], rank: {}, bonus: {}, qty: {} },
@@ -171,7 +172,15 @@ function addV7(j) {                     // 12-30 대표님 "체육관 프로그�
   const k = j.games.indexOf('지구를 지켜라 챌린지'); if (k >= 0) j.mult[k] = 2;
   j.v7 = 1; return j;
 }
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.ses && j.games) { if (j.ptsVer !== 2) { j.pts = [400, 300, 200, 200, 100, 100, 100, 100]; j.ptsVer = 2; } while (j.pts.length < 8) j.pts.push(100); j.gmode = j.gmode || {}; j.scope = j.scope || 'all'; for (const k in j.ses) j.ses[k].qty = j.ses[k].qty || {}; return seed(addV7(dropGame(j, '무궁화 꽃이 피었습니다'))); } } catch (e) {} return seed(DEF()); }
+function addMg(j) {                     // 12-30 대표님 "무궁화넣어줘 1번": 예전에 저장된 점수판에도 무궁화를 맨 끝 자리에 더하고 1번으로 보이게
+  if (j.mg) return j;
+  let k = j.games.indexOf('무궁화 꽃이 피었습니다');
+  if (k < 0) { j.games.push('무궁화 꽃이 피었습니다'); k = j.games.length - 1; j.gmode = j.gmode || {}; j.gmode[k] = 'rank'; }
+  j.order = [k, ...j.games.map((_, i) => i).filter(i => i !== k)]; j.mg = 1;
+  if (j.game == null) j.game = k;
+  return j;
+}
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.ses && j.games) { if (j.ptsVer !== 2) { j.pts = [400, 300, 200, 200, 100, 100, 100, 100]; j.ptsVer = 2; } while (j.pts.length < 8) j.pts.push(100); j.gmode = j.gmode || {}; j.scope = j.scope || 'all'; for (const k in j.ses) j.ses[k].qty = j.ses[k].qty || {}; return seed(addMg(addV7(j.v7 ? j : dropGame(j, '무궁화 꽃이 피었습니다')))); } } catch (e) {} return seed(DEF()); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('저장하지 못했습니다. 브라우저의 저장 공간 설정을 확인해 주세요.'); } if (ROOM) rtLocal(); }
 let S = load();
 let view = (location.hash || '#grid').slice(1);
@@ -180,6 +189,13 @@ const MODES = [['rank', '등수 넣기'], ['more', '수량 · 많을수록 1등'
 const VIEWS = [['grid', '한 화면 입력'], ['input', '종목별 입력'], ['table', '점수표'], ['show', '발표 화면'], ['set', '설정']];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ses = () => S.ses[S.cur];
+function ord() {                        // 보이는 종목 순서 (저장 자리 번호의 목록). 빠진 종목은 뒤에 붙임
+  const n = S.games.length, o = [];
+  for (const v of (Array.isArray(S.order) ? S.order : [])) { const g = Number(v); if (Number.isInteger(g) && g >= 0 && g < n && !o.includes(g)) o.push(g); }
+  for (let g = 0; g < n; g++) if (!o.includes(g)) o.push(g);
+  return o;
+}
+const no = g => ord().indexOf(g) + 1;   // 화면에 보이는 종목 번호
 const gm = g => (S.gmode || {})[g] || 'rank';
 const qv = (g, c) => { const v = ((ses().qty || {})[g] || {})[c]; return v === '' || v == null || isNaN(Number(v)) ? null : Number(v); };
 function rk(g, c) {                     // 등수: 직접 누른 것, 또는 수량으로 자동 계산(같은 수량이면 같은 등수)
@@ -227,7 +243,7 @@ function fromLink() {                  // 링크에 점수가 담겨 있으면 �
   try {
     const j = dec(m[1]); if (!j || !j.ses || !j.games || !j.pts) throw 0;
     let had = null; try { had = localStorage.getItem(KEY); } catch (e) {}
-    if (!had || confirm('링크에 담긴 점수를 불러올까요?\n이 기기에 넣어 둔 점수는 링크의 점수로 바뀝니다.')) { j.seedDone = 3; j.v7 = 1; j.ptsVer = 2; S = j; save(); }
+    if (!had || confirm('링크에 담긴 점수를 불러올까요?\n이 기기에 넣어 둔 점수는 링크의 점수로 바뀝니다.')) { j.seedDone = 3; j.v7 = 1; j.ptsVer = 2; S = addMg(j); save(); }
   } catch (e) { alert('링크에 담긴 점수를 읽지 못했습니다. 링크가 끝까지 복사됐는지 확인해 주세요.'); }
   view = 'grid'; try { history.replaceState(null, '', location.pathname + '#grid'); } catch (e) {}
 }
@@ -236,7 +252,7 @@ function fromLink() {                  // 링크에 점수가 담겨 있으면 �
 // 인터넷이 끊겼다 이어져도 합쳐짐. 어느 군을 보고 있는지(cur)·종목별 입력의 지금 종목(game)은 기기마다 따로.
 const MQTT_SRC = 'https://www.healingenter.co.kr/games/arcade/mqtt.min.js';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-const SHK = ['title', 'pts', 'games', 'gmode', 'mult', 'scope', 'ses'];
+const SHK = ['title', 'pts', 'games', 'order', 'gmode', 'mult', 'scope', 'ses'];
 function rid(n) { const a = 'abcdefghjkmnpqrstuvwxyz23456789', u = new Uint32Array(n); crypto.getRandomValues(u); let s = ''; for (let i = 0; i < n; i++) s += a[u[i] % a.length]; return s; }
 const RT = { cl: [], F: {}, T: {}, cid: rid(8), pubT: 0, due: 0, defer: false, err: 0, base: 'healingent/sb1/' + ROOM + '/' };
 function clean(p, v) {                 // 받은 값은 칸 종류에 맞는 것만 받음 (다른 글자·코드가 끼어들지 못하게)
@@ -247,6 +263,7 @@ function clean(p, v) {                 // 받은 값은 칸 종류에 맞는 것
   if (p === 'scope') return v === 'grp' ? 'grp' : 'all';
   if (/^pts\.[0-7]$/.test(p) || /^mult\.\d{1,2}$/.test(p)) return num();
   if (/^games\.\d{1,2}$/.test(p)) return str(40);
+  if (/^order\.\d{1,2}$/.test(p)) { const n = Number(v); return Number.isInteger(n) && n >= 0 && n < 20 ? n : undefined; }
   if (/^gmode\.\d{1,2}$/.test(p)) return ['rank', 'more', 'less', 'score'].includes(v) ? v : undefined;
   const m = p.match(/^ses\.(am|pm)\.(.+)$/); if (!m) return undefined;
   const q = m[2];
@@ -260,7 +277,7 @@ function flat(o) { const f = {}; const w = (v, p) => { if (v && typeof v === 'ob
 function build(F) {
   const d = DEF(); d.gmode = {}; d.mult = {};
   for (const p in F) { const v = F[p]; if (v == null) continue; const a = p.split('.'); let o = d; for (let i = 0; i < a.length - 1; i++) { if (o[a[i]] == null || typeof o[a[i]] !== 'object') o[a[i]] = {}; o = o[a[i]]; } o[a[a.length - 1]] = v; }
-  d.cur = S.cur === 'pm' ? 'pm' : 'am'; d.game = S.game || 0; d.seedDone = 3; d.v7 = 1; d.ptsVer = 2; return d;
+  d.cur = S.cur === 'pm' ? 'pm' : 'am'; d.game = S.game || 0; d.seedDone = 3; d.v7 = 1; d.ptsVer = 2; d.mg = 1; return d;
 }
 function rtStore() { try { localStorage.setItem(KEY + ':y', JSON.stringify({ f: RT.F, t: RT.T })); } catch (e) {} }
 function rtLocal() {                   // 이 기기에서 바뀐 칸에 시각을 찍고 보냄
@@ -313,7 +330,7 @@ function rtConnect() {
 }
 function rtStart() {
   let y = null; try { y = JSON.parse(localStorage.getItem(KEY + ':y')); } catch (e) {}
-  if (y && y.f) { RT.F = y.f; RT.T = y.t || {}; } else { RT.F = flat(S); RT.T = {}; }
+  if (y && y.f) { RT.F = y.f; RT.T = y.t || {}; rtLocal(); } else { RT.F = flat(S); RT.T = {}; }   // 저장해 둔 방: 판이 바뀌며 생긴 새 칸(무궁화 등)이 있으면 알림
   document.getElementById('main').addEventListener('focusout', () => setTimeout(() => { if (RT.defer) rtPaint(); }, 120));
   rtNet();
   const s = document.createElement('script'); s.src = MQTT_SRC; s.onload = rtConnect; s.onerror = () => { RT.err = 1; rtNet(); }; document.head.appendChild(s);
@@ -327,7 +344,7 @@ function fromNew() {                   // 방을 처음 만들 때: 가져온 �
   try {
     const j = dec(m[1]);
     if (!localStorage.getItem(KEY + ':y') && j && j.s && j.s.ses && j.s.games && j.s.pts) {
-      const s = j.s, at = Math.min(Number(j.at) || Date.now(), Date.now()); s.seedDone = 3; s.v7 = 1; s.ptsVer = 2;
+      const s = addMg(j.s), at = Math.min(Number(j.at) || Date.now(), Date.now()); s.seedDone = 3; s.v7 = 1; s.ptsVer = 2;
       const f = flat(s), b = flat(seed(DEF())), t = {};
       for (const p in f) t[p] = at;
       for (const p in b) if (!(p in f)) { f[p] = null; t[p] = at; }
@@ -352,9 +369,9 @@ function setQty(g, c, v) { const q = ses().qty || (ses().qty = {}); const o = q[
 
 function vInput() {
   const g = Math.min(S.game, S.games.length - 1);
-  let h = '<div class="games">' + S.games.map((n, i) => `<button class="gbtn ${i === g ? 'on' : ''} ${done(i) ? 'done' : ''}" onclick="setGame(${i})"><b>${i + 1}</b>${esc(n)}${done(i) ? ' ✔' : ''}</button>`).join('') + '</div>';
+  let h = '<div class="games">' + ord().map(i => `<button class="gbtn ${i === g ? 'on' : ''} ${done(i) ? 'done' : ''}" onclick="setGame(${i})"><b>${no(i)}</b>${esc(S.games[i])}${done(i) ? ' ✔' : ''}</button>`).join('') + '</div>';
   const m = gm(g);
-  h += `<h2>${g + 1}. ${esc(S.games[g])} <button class="x2 ${mul(g) > 1 ? '' : 'x1'}" style="font-size:16px" onclick="cycleMul(${g})">×${mul(g)}</button><small>${ptText()} · ×단추를 누르면 2배·3배</small></h2>`;
+  h += `<h2>${no(g)}. ${esc(S.games[g])} <button class="x2 ${mul(g) > 1 ? '' : 'x1'}" style="font-size:16px" onclick="cycleMul(${g})">×${mul(g)}</button><small>${ptText()} · ×단추를 누르면 2배·3배</small></h2>`;
   h += `<div class="mode"><span>입력 방식</span>` + [['rank', '등수 직접 누르기'], ['more', '수량 입력 · 많을수록 1등'], ['less', '수량 입력 · 적을수록 1등 (시간)']].map(o => `<button class="${m === o[0] ? 'on' : ''}" onclick="setMode(${g},'${o[0]}')">${o[1]}</button>`).join('') +
     `<em>${m === 'rank' ? '등수를 누르면 점수가 바로 들어갑니다. 같은 등수를 다시 누르면 지워집니다.' : '반마다 수량을 넣으면 등수와 점수가 자동으로 나옵니다 (' + (S.scope === 'grp' ? '같은 조 안에서' : '전체 반 중에서') + ' 순위, 같은 수량이면 같은 등수).'}</em></div><div class="cols">`;
   for (const G of ['A', 'B']) {
@@ -378,10 +395,10 @@ function vGrid() {                    // 한 화면 입력: 반(줄) × 종목(�
   const a = ranking(), by = {}; a.forEach(x => by[x.i] = x);
   let h = `<div class="mode"><span>모든 종목을 한 번에</span>` + MODES.slice(0, 3).map(o => `<button class="${S.games.every((_, g) => gm(g) === 'score' || gm(g) === o[0]) ? 'on' : ''}" onclick="setAllMode('${o[0]}')">${o[1]}</button>`).join('') +
     (ROOM ? '<button class="shr" onclick="shareLink()">🔗 실시간 링크 보내기</button>' : '<button class="shr" onclick="makeRoom()">👥 실시간으로 같이 입력하기</button>') + '</div>';
-  h += '<div class="tw"><table class="gt"><tr><th>반</th>' + S.games.map((n, g) => `<th>${g + 1}. ${esc(n)} <button class="x2 ${mul(g) > 1 ? '' : 'x1'}" title="누를 때마다 1배 → 2배 → 3배" onclick="cycleMul(${g})">×${mul(g)}</button><select onchange="setMode(${g},this.value)">` +
+  h += '<div class="tw"><table class="gt"><tr><th>반</th>' + ord().map(g => `<th>${no(g)}. ${esc(S.games[g])} <button class="x2 ${mul(g) > 1 ? '' : 'x1'}" title="누를 때마다 1배 → 2배 → 3배" onclick="cycleMul(${g})">×${mul(g)}</button><select onchange="setMode(${g},this.value)">` +
     MODES.map(o => `<option value="${o[0]}" ${gm(g) === o[0] ? 'selected' : ''}>${o[0] === 'rank' ? '등수' : o[0] === 'more' ? '수량 많을수록' : o[0] === 'less' ? '수량 적을수록' : '점수 직접'}</option>`).join('') + '</select></th>').join('') + '<th>총점</th><th>순위</th></tr>';
   for (const x of active()) {
-    h += `<tr><td class="name">${esc(x.name)}<small>${x.grp}조</small></td>` + S.games.map((_, g) => {
+    h += `<tr><td class="name">${esc(x.name)}<small>${x.grp}조</small></td>` + ord().map(g => {
       const m = gm(g), r = rk(g, x.i), b = bn(g, x.i), q = ((ses().qty || {})[g] || {})[x.i];
       const main = m === 'rank'
         ? `<input id="r_${g}_${x.i}" class="gq" type="number" inputmode="numeric" min="1" max="8" value="${r || ''}" placeholder="등수" onchange="setRankN(${g},${x.i},this.value)" onkeydown="if(event.key==='Enter')gridDown(this,${g},${x.i})">`
@@ -396,19 +413,19 @@ function setRankN(g, c, v) { const o = ses().rank[g] || (ses().rank[g] = {}); co
 function cycleMul(g) { S.mult = S.mult || {}; S.mult[g] = mul(g) % 3 + 1; save(); render(); }   // 1배 → 2배 → 3배 → 1배
 function setAllMode(m) { S.games.forEach((_, g) => { if (gm(g) !== 'score') S.gmode[g] = m; }); save(); render(); }
 function gridDown(el, g, c) {          // 엔터: 같은 종목의 아래 반으로, 마지막 반이면 다음 종목 맨 위로
-  const o = active().map(x => x.i); let n = o[o.indexOf(c) + 1], g2 = g;
-  if (n == null) { g2 = g + 1; n = o[0]; }
+  const o = active().map(x => x.i), og = ord(); let n = o[o.indexOf(c) + 1], g2 = g;
+  if (n == null) { g2 = og[og.indexOf(g) + 1]; n = o[0]; }
   el.blur();
-  if (g2 < S.games.length && n != null) setTimeout(() => { const e = document.getElementById((gm(g2) === 'rank' ? 'r_' : 'q_') + g2 + '_' + n); if (e) { e.focus(); e.select(); } }, 40);
+  if (g2 != null && n != null) setTimeout(() => { const e = document.getElementById((gm(g2) === 'rank' ? 'r_' : 'q_') + g2 + '_' + n); if (e) { e.focus(); e.select(); } }, 40);
 }
 function vTable() {
   const a = ranking(), by = {}; a.forEach(x => by[x.i] = x);
   const cells = active().length * S.games.length, filled = active().reduce((n, x) => n + S.games.filter((_, g) => has(g, x.i)).length, 0);
   let h = `<div class="stat"><div>입력<b>${filled} / ${cells} 칸</b></div><div>아직 안 넣은 칸<b>${cells - filled}</b></div><div>지금 1등<b>${a.length && a[0].t ? esc(a[0].name) + ' · ' + a[0].t + '점' : '-'}</b></div></div>`;
   h += `<div class="bar">${ROOM ? '<button class="shr" onclick="shareLink()">🔗 실시간 링크 보내기</button>' : '<button class="shr" onclick="makeRoom()">👥 실시간으로 같이 입력하기</button><button class="sub" onclick="shareLink()">점수 담긴 링크 보내기</button>'}<button onclick="csv()">결과표 내려받기 (엑셀로 열림)</button><button class="sub" onclick="backup()">백업 파일 저장</button><button class="warn" onclick="resetSes()">${esc(ses().name)} 점수 모두 지우기</button></div>`;
-  h += '<div class="tw"><table><tr><th>반</th><th>조</th>' + S.games.map((n, i) => `<th>${i + 1}. ${esc(n)}${mul(i) > 1 ? ' ×' + mul(i) : ''}</th>`).join('') + '<th>보너스 합</th><th>총점</th><th>순위</th></tr>';
+  h += '<div class="tw"><table><tr><th>반</th><th>조</th>' + ord().map(i => `<th>${no(i)}. ${esc(S.games[i])}${mul(i) > 1 ? ' ×' + mul(i) : ''}</th>`).join('') + '<th>보너스 합</th><th>총점</th><th>순위</th></tr>';
   for (const x of active()) {
-    h += `<tr class="${by[x.i].r === 1 && by[x.i].t ? 'g1' : ''}"><td class="name">${esc(x.name)}</td><td>${x.grp}조</td>` + S.games.map((_, g) => {
+    h += `<tr class="${by[x.i].r === 1 && by[x.i].t ? 'g1' : ''}"><td class="name">${esc(x.name)}</td><td>${x.grp}조</td>` + ord().map(g => {
       const r = rk(g, x.i), b = bn(g, x.i);
       const q = gm(g) === 'rank' ? null : qv(g, x.i);
       return has(g, x.i) || b ? `<td>${pt(g, x.i)}<small>${gm(g) === 'score' ? '직접 넣은 점수' : (r ? r + '등' : '등수 없음') + (mul(g) > 1 ? ' ×' + mul(g) : '') + (q != null ? ' · 수량 ' + q : '')}${b ? ' · 보너스 ' + (b > 0 ? '+' : '') + b : ''}</small></td>` : '<td class="none">미입력</td>';
@@ -438,7 +455,7 @@ function vSet() {
       `<label><span class="no2">${i + 1}</span><input type="text" value="${esc(x[0])}" placeholder="비움" onchange="S.ses.${k}.cls[${i}][0]=this.value.trim();save();render()">` +
       `<select onchange="S.ses.${k}.cls[${i}][1]=this.value;save();render()"><option value="A" ${x[1] === 'A' ? 'selected' : ''}>A조</option><option value="B" ${x[1] === 'B' ? 'selected' : ''}>B조</option></select></label>`).join('') + '</div>';
   }
-  h += '<div class="box"><h3>종목 이름 · 점수 배수</h3>' + S.games.map((n, i) => `<label><span class="no2">${i + 1}</span><input type="text" value="${esc(n)}" onchange="S.games[${i}]=this.value.trim()||'종목 ${i + 1}';save();render()">` +
+  h += '<div class="box"><h3>종목 이름 · 점수 배수</h3>' + ord().map(i => `<label><span class="no2">${no(i)}</span><input type="text" value="${esc(S.games[i])}" onchange="S.games[${i}]=this.value.trim()||'종목 ${i + 1}';save();render()">` +
     `<select onchange="S.mult=S.mult||{};S.mult[${i}]=Number(this.value);save();render()">${[1, 2, 3].map(k => `<option value="${k}" ${mul(i) === k ? 'selected' : ''}>${k}배</option>`).join('')}</select></label>`).join('') + '</div>';
   h += `<div class="box"><h3>백업 · 처음으로</h3><div class="bar"><button onclick="backup()">백업 파일 저장</button><label class="btn">백업 파일 불러오기<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label><button class="warn" onclick="resetAll()">모두 처음 상태로</button></div>` +
     '<p class="note">점수는 이 기기의 이 브라우저에 저장됩니다. 새로 고쳐도 남지만, 다른 기기와는 따로입니다. 화면 두 개(입력용·발표용)를 쓰려면 같은 브라우저에서 창을 하나 더 열어 「발표 화면」을 띄우면 입력한 점수가 바로 따라옵니다.</p></div></div>';
@@ -448,17 +465,17 @@ function dl(name, text, type) { const a = document.createElement('a'); a.href = 
 function csv() {
   const a = ranking(), by = {}; a.forEach(x => by[x.i] = x);
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [['반', '조', ...S.games.flatMap((n, i) => [`${i + 1}. ${n} 수량`, '등수', '보너스', '점수']), '보너스 합', '총점', '순위']];
-  for (const x of active()) rows.push([x.name, x.grp + '조', ...S.games.flatMap((_, g) => [gm(g) === 'rank' || qv(g, x.i) == null ? '' : qv(g, x.i), rk(g, x.i) || '', bn(g, x.i) || '', pt(g, x.i)]), bonusSum(x.i), by[x.i].t, by[x.i].r]);
+  const rows = [['반', '조', ...ord().flatMap(i => [`${no(i)}. ${S.games[i]} 수량`, '등수', '보너스', '점수']), '보너스 합', '총점', '순위']];
+  for (const x of active()) rows.push([x.name, x.grp + '조', ...ord().flatMap(g => [gm(g) === 'rank' || qv(g, x.i) == null ? '' : qv(g, x.i), rk(g, x.i) || '', bn(g, x.i) || '', pt(g, x.i)]), bonusSum(x.i), by[x.i].t, by[x.i].r]);
   dl(`어울림 한마당 점수표_${ses().name}.csv`, '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
 }
 function backup() { dl('어울림 한마당 점수판 백업.json', JSON.stringify(S), 'application/json'); }
-function restore(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); if (!j.ses || !j.games) throw 0; S = j; save(); render(); alert('불러왔습니다.'); } catch (e) { alert('백업 파일이 아닙니다.'); } }; r.readAsText(f); }
+function restore(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); if (!j.ses || !j.games) throw 0; S = addMg(j); save(); render(); alert('불러왔습니다.'); } catch (e) { alert('백업 파일이 아닙니다.'); } }; r.readAsText(f); }
 function resetSes() { if (!confirm(ses().name + '의 등수·수량·보너스를 모두 지울까요? 되돌릴 수 없습니다.' + (ROOM ? '\n실시간 점수판이라 같이 보는 모든 기기에서 지워집니다.' : ''))) return; ses().rank = {}; ses().bonus = {}; ses().qty = {}; shown = 0; save(); render(); }
 function resetAll() { if (!confirm('반 이름·종목·점수를 모두 처음 상태로 돌릴까요? 되돌릴 수 없습니다.' + (ROOM ? '\n실시간 점수판이라 같이 보는 모든 기기에서 바뀝니다.' : ''))) return; S = DEF(); S.seedDone = 3; shown = 0; save(); render(); }
 function render() {
   if (!VIEWS.some(v => v[0] === view)) view = 'grid';
-  document.getElementById('ttl').innerHTML = `점수판 <small style="font-size:12px;font-weight:500;color:#dfe5f3">10판${ROOM ? ' · 실시간' : ''}</small>`;
+  document.getElementById('ttl').innerHTML = `점수판 <small style="font-size:12px;font-weight:500;color:#dfe5f3">11판${ROOM ? ' · 실시간' : ''}</small>`;
   RT.defer = false;
   document.title = S.title + ' 점수판';
   document.getElementById('seg').innerHTML = ['am', 'pm'].map(k => `<button class="${S.cur === k ? 'on' : ''}" onclick="setSes('${k}')">${esc(S.ses[k].name)}</button>`).join('');
