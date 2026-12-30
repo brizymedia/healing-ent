@@ -8,7 +8,10 @@
 내용은 아래 STORIES · AREAS 표만 고치면 된다. 사실만 적을 것(블로그 원문 · 대표 MC 프로필 · 대표님 확인분).
 만든 뒤 sitemap.xml 도 같이 다시 쓴다.
 """
-import os, re, html, datetime
+import os, re, html, datetime, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from areas_gyeonggi import RICH_AREAS, rich_main   # 경기 5곳(글은 그 파일에서 고친다)
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://www.healingenter.co.kr/'
@@ -160,6 +163,8 @@ AREAS = [
     dict(slug='namyangju', name='남양주', min=20, km=17.4, city=True, done=[], photos=['w6', 'w24', 'w25']),
 ]
 
+AREAS += RICH_AREAS
+
 SERVICES = [('기업 체육대회 · 워크숍', '팀빌딩 · 참여형 프로그램'), ('학교 운동회 · 체육대회', '대동놀이 · 수학여행 레크리에이션'), ('지역축제 · 관공서 행사', '기획 · 무대 진행 · 현장 운영'),
             ('전문 MC · 레크리에이션', '대표 MC 이현호가 상담부터 함께, 규모에 맞춰 진행 MC'), ('음향 · 무대 · 조명 · DJ', '행사 규모에 맞춘 장비와 운영'), ('기념식 · 회원 대회', '기획 · 연출 · 진행')]
 
@@ -300,7 +305,7 @@ def area_ld(a):
     data = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Service', '@id': url + '#service', 'name': a['name'] + ' 행사 MC · 체육대회 · 운동회 · 워크숍 · 지역축제', 'url': url,
          'serviceType': '행사 기획 · 전문 MC 진행 · 레크리에이션 · 음향 운영', 'provider': {'@id': BASE + '#business'},
-         'areaServed': {'@type': 'City' if a.get('city') else 'AdministrativeArea', 'name': GU.get(a['slug'], a['name'])},
+         'areaServed': {'@type': 'City' if a.get('city') else 'AdministrativeArea', 'name': a.get('gu') or GU.get(a['slug'], a['name'])},
          'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': a['name'] + ' 행사 분야', 'itemListElement': [
              {'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': x, 'description': y}} for x, y in SERVICES]}},
         {'@type': 'BreadcrumbList', 'itemListElement': [
@@ -336,6 +341,9 @@ def area_pages():
     urls = []
     for a in AREAS:
         n = a['name']
+        if a.get('rich'):
+            urls.append(page('areas/' + a['slug'] + '.html', a['rich']['title'], a['rich']['desc'], rich_main(a, head, cta, card, STORIES, area_ld), img=a['rich']['photos'][0][0]))
+            continue
         if a.get('hq'):
             how = '<b>' + NAME + ' 본사</b>가 있는 곳입니다. 서울특별시 노원구 덕릉로 595 — 노원 안의 학교 · 기관 · 행사장은 가까이서 바로 찾아갑니다.'
         else:
@@ -360,10 +368,10 @@ def area_pages():
                 + area_naver(a['slug']) +
                 '<p class="snote">다른 지역: ' + others + ' · <a href="@@areas/index.html">운영 지역 전체</a></p></div></section>' + cta(n + ' 행사 날짜가 정해졌다면,<br>지금 편하게 물어보세요.') + area_ld(a))
         urls.append(page('areas/' + a['slug'] + '.html', title, desc, main, img=pic(a['photos'][0], True)))
-    rows = ''.join('<a class="arow" href="@@areas/' + a['slug'] + '.html"><b>' + a['name'] + '</b><span>' + ('본사' if a.get('hq') else '차로 약 ' + str(a['min']) + '분 · ' + ('%g' % a['km']) + 'km') + '</span><em>' + (E(a['done'][0]) if a['done'] else '출장 진행') + '</em></a>' for a in AREAS)
+    rows = ''.join('<a class="arow" href="@@areas/' + a['slug'] + '.html"><b>' + a['name'] + '</b><span>' + (a['gu'] if a.get('rich') else '본사' if a.get('hq') else '차로 약 ' + str(a['min']) + '분 · ' + ('%g' % a['km']) + 'km') + '</span><em>' + (E(a['done'][0]) if a['done'] else '출장 진행') + '</em></a>' for a in AREAS)
     main = (head('Areas', '운영 지역', '서울 노원 본사에서 출발해 서울 · 경기 어디든 찾아갑니다. 지역을 누르면 그 지역에서 한 행사와 이동 시간을 보실 수 있습니다.', ['<span>운영 지역</span>'], pic('w8', True)) +
             '<section class="sec"><div class="wrap"><div class="arows rv">' + rows + '</div><p class="snote">이동 시간은 본사(노원구 덕릉로 595)에서 각 구청 · 시청까지 차로 걸리는 시간(막히지 않을 때 기준)입니다. 출퇴근 시간에는 더 걸릴 수 있고, 표에 없는 지역 · 해외 행사도 전화 주시면 상담해 드립니다.</p></div></section>' + cta())
-    urls.insert(0, page('areas/index.html', '운영 지역 | ' + NAME + ' — 노원 · 도봉 · 강북 · 중랑 · 성북 · 동대문 · 의정부 · 은평 · 남양주 행사',
+    urls.insert(0, page('areas/index.html', '운영 지역 | ' + NAME + ' — 노원 · 도봉 · 강북 · 중랑 · 성북 · 동대문 · 의정부 · 은평 · 남양주 · 김포 · 화성 · 고양 · 하남 · 평택 행사',
                         '서울 노원 본사에서 서울 · 경기 어디든. 지역별 이동 시간과 그 지역에서 한 행사를 보실 수 있습니다.', main, img=pic('w8', True)))
     return urls
 
