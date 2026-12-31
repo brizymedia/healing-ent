@@ -220,7 +220,7 @@ let S = load();
 let view = (location.hash || '#grid').slice(1);
 let shown = 0;                       // 발표 화면에서 공개한 반 수(아래 등수부터)
 const MODES = [['rank', '등수 넣기'], ['more', '수량 · 많을수록 1등'], ['less', '수량 · 적을수록 1등 (시간)'], ['score', '점수 직접 넣기'], ['step', '누르면 50점씩']];
-const VIEWS = [['grid', '한 화면 입력'], ['input', '종목별 입력'], ['table', '점수표'], ['show', '발표 화면']].concat(TEAMROOM ? [['final', '최종 순위']] : [], [['set', '설정']]);
+const VIEWS = [['grid', '한 화면 입력'], ['input', '종목별 입력'], ['table', '점수표'], ['show', '발표 화면']].concat(TEAMROOM ? [['final', '최종 합산']] : [], [['set', '설정']]);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ses = () => S.ses[S.cur];
 function ordAll() {                     // 종목 순서 (저장 자리 번호의 목록). 빠진 종목은 뒤에 붙임
@@ -320,7 +320,7 @@ function clean(p, v) {                 // 받은 값은 칸 종류에 맞는 것
   if (q === 'name' || /^cls\.[0-7]\.0$/.test(q)) return str(20);
   if (/^cls\.[0-7]\.1$/.test(q)) return LET.includes(v) ? v : 'A';
   if (/^(rank|bonus)\.\d{1,2}\.[0-7]$/.test(q)) return num();
-  if (/^qty\.\d{1,2}\.[0-7]$/.test(q)) { const t = String(v).trim(); return /^-?\d{0,9}(\.\d{0,4})?$/.test(t) ? t : undefined; }
+  if (/^qty\.\d{1,2}\.[0-7]$/.test(q) || /^hall\.[0-7]$/.test(q)) { const t = String(v).trim(); return /^-?\d{0,9}(\.\d{0,4})?$/.test(t) ? t : undefined; }
   return undefined;
 }
 function flat(o) { const f = {}; const w = (v, p) => { if (v && typeof v === 'object') { for (const k in v) w(v[k], p + '.' + k); } else if (v != null) { const c = clean(p, v); if (c !== undefined) f[p] = c; } }; for (const k of SHK) { const v = o[k]; if (v && typeof v === 'object') { for (const j in v) w(v[j], k + '.' + j); } else if (v != null) { const c = clean(k, v); if (c !== undefined) f[k] = c; } } return f; }
@@ -473,7 +473,7 @@ function vGrid() {                    // 한 화면 입력: 반(줄) × 종목(�
         `<button class="gb ${b ? 'has' : ''}" tabindex="-1" title="누를 때마다 보너스 +50" onclick="addBonus(${g},${x.i},50)">${b ? (b > 0 ? '+' : '') + b : '보너스'}</button>${b ? `<button class="sm bm" tabindex="-1" title="보너스 −50" onclick="addBonus(${g},${x.i},-50)">−</button>` : ''}</div>`}</td>`;
     }).join('') + `<td class="sum">${cr[x.i].t}</td><td class="rk">${cr[x.i].r}위</td>${wc(cr[x.i])}` + (first ? `<td class="sum sp" rowspan="${n}">${tr[x.grp].t}<small>${x.grp}팀</small></td><td class="rk sp" rowspan="${n}">${tr[x.grp].r}위</td>` : '') + '</tr>';
   });
-  return h + '</table></div><p class="note">' + (T ? '<b>팀 묶기가 켜져 있습니다.</b> 종목 이름 아래에서 「팀으로 한 번에」와 「반별로 따로」를 고릅니다. 팀으로 넣는 종목은 같은 팀 칸이 하나로 합쳐져 있고, 한 번 넣으면 그 팀 반 모두에 같은 점수가 들어갑니다. 반별 종목은 반마다 따로 넣습니다. 팀 총점은 팀 종목 점수에 그 팀 반들이 반별 종목에서 받은 점수를 더한 것입니다. 어느 반이 어느 팀인지는 「설정」에서 정합니다. ' : '') + (ord().some(g => gm(g) === 'step') ? '「50점씩 누르기」 종목(오프닝 보너스)은 주황 단추를 누를 때마다 50점씩 올라가고, 아래 −50으로 내립니다. ' : '') + (TEAMROOM ? '<b>전체 순위와 승점</b>은 오전·오후 모든 반의 총점을 한 줄로 세워 매깁니다 (1등 400 · 2~3등 300 · 4~5등 200 · 나머지 100, 동점은 같은 등수). 「최종 순위」에서 한눈에 봅니다. ' : '') + '숫자를 넣으면 등수와 점수가 자동으로 나옵니다 (' + ptText() + '). 엔터 = 아래 칸, 탭 = 옆 종목. 종목마다 방식이 다르면 종목 이름 아래에서 바꿉니다. 종목 이름 옆 ×1 단추를 누르면 그 종목 배점이 2배, 3배로 바뀝니다. 「보너스」 단추는 누를 때마다 50점씩 올라가고, 옆의 −를 누르면 50점씩 내려갑니다. 노란 칸은 아직 넣지 않은 칸이고, 수량이 같으면 같은 등수가 됩니다. ' + (ROOM ? '지금은 실시간 점수판입니다. 같은 링크를 연 모든 기기에 넣는 대로 바로 보입니다. 인터넷이 끊겨도 이 기기에 저장되고, 다시 이어지면 합쳐집니다.' : '넣는 대로 이 기기에 저장됩니다. 여러 사람이 같이 넣으려면 「실시간으로 같이 입력하기」를 누르세요.') + '</p>';
+  return h + '</table></div><p class="note">' + (T ? '<b>팀 묶기가 켜져 있습니다.</b> 종목 이름 아래에서 「팀으로 한 번에」와 「반별로 따로」를 고릅니다. 팀으로 넣는 종목은 같은 팀 칸이 하나로 합쳐져 있고, 한 번 넣으면 그 팀 반 모두에 같은 점수가 들어갑니다. 반별 종목은 반마다 따로 넣습니다. 팀 총점은 팀 종목 점수에 그 팀 반들이 반별 종목에서 받은 점수를 더한 것입니다. 어느 반이 어느 팀인지는 「설정」에서 정합니다. ' : '') + (ord().some(g => gm(g) === 'step') ? '「50점씩 누르기」 종목(오프닝 보너스)은 주황 단추를 누를 때마다 50점씩 올라가고, 아래 −50으로 내립니다. ' : '') + (TEAMROOM ? '<b>전체 순위와 승점</b>은 오전·오후 모든 반의 총점을 한 줄로 세워 매깁니다 (1등 400 · 2~3등 300 · 4~5등 200 · 나머지 100, 동점은 같은 등수). 「최종 합산」에서 한눈에 봅니다. ' : '') + '숫자를 넣으면 등수와 점수가 자동으로 나옵니다 (' + ptText() + '). 엔터 = 아래 칸, 탭 = 옆 종목. 종목마다 방식이 다르면 종목 이름 아래에서 바꿉니다. 종목 이름 옆 ×1 단추를 누르면 그 종목 배점이 2배, 3배로 바뀝니다. 「보너스」 단추는 누를 때마다 50점씩 올라가고, 옆의 −를 누르면 50점씩 내려갑니다. 노란 칸은 아직 넣지 않은 칸이고, 수량이 같으면 같은 등수가 됩니다. ' + (ROOM ? '지금은 실시간 점수판입니다. 같은 링크를 연 모든 기기에 넣는 대로 바로 보입니다. 인터넷이 끊겨도 이 기기에 저장되고, 다시 이어지면 합쳐집니다.' : '넣는 대로 이 기기에 저장됩니다. 여러 사람이 같이 넣으려면 「실시간으로 같이 입력하기」를 누르세요.') + '</p>';
 }
 function setRankN(g, c, v) { const o = ses().rank[g] || (ses().rank[g] = {}); const n = Math.round(Number(v) || 0); const r = n >= 1 && n <= 8 ? n : 0; mem(g, c).forEach(i => { o[i] = r; }); save(); setTimeout(render, 0); }
 function cycleMul(g) { S.mult = S.mult || {}; S.mult[g] = mul(g) % 3 + 1; save(); render(); }   // 1배 → 2배 → 3배 → 1배
@@ -515,19 +515,35 @@ function vShow() {
     (T ? `<button class="sub" onclick="setSby('t')">${bt ? '✔ ' : ''}팀별 순위</button><button class="sub" onclick="setSby('c')">${bt || al ? '' : '✔ '}반별 순위</button>` + (TEAMROOM ? `<button class="sub" onclick="setSby('a')">${al ? '✔ ' : ''}오전·오후 전체 순위</button>` : '') : '') + `</div></div>`;
   return h;
 }
-let finalBy = 'r';
-function vFinal() {                   // 오전·오후 모든 반의 총점 순위와 승점
-  const a = allRank(), b = finalBy === 'c' ? a.slice().sort((p, q) => (parseInt(p.name) || 999) - (parseInt(q.name) || 999) || p.k - q.k) : a;
-  const tie = r => a.filter(x => x.r === r).length > 1 ? '공동 ' : '';
-  let h = `<div class="stat"><div>모두<b>${a.length}개 반</b></div><div>지금 1등<b>${a.length && a[0].t ? esc(a[0].name) + ' · ' + a[0].t + '점' : '-'}</b></div></div>`;
-  h += `<div class="bar"><button class="${finalBy === 'r' ? '' : 'sub'}" onclick="finalBy='r';render()">1등부터 순서대로</button><button class="${finalBy === 'c' ? '' : 'sub'}" onclick="finalBy='c';render()">반 번호 순서대로</button><button class="sub" onclick="csvFinal()">최종 순위 내려받기 (엑셀로 열림)</button></div>`;
-  h += '<div class="tw"><table><tr><th>순위</th><th>반</th><th>시간</th><th>팀</th><th>총점</th><th>승점</th></tr>' + b.map(x => `<tr class="${x.r === 1 && x.t ? 'g1' : ''}"><td class="rk">${x.t ? tie(x.r) + x.r + '위' : '-'}</td><td class="name">${esc(x.name)}</td><td>${esc(x.sn)}</td><td>${esc(x.sub)}</td><td class="sum">${x.t}</td><td class="sum">${wp(x) || '-'}</td></tr>`).join('') + '</table></div>';
-  return h + '<p class="note">오전과 오후에 넣은 모든 반의 총점을 한 줄로 세운 순위입니다. 승점은 1등 400 · 2~3등 300 · 4~5등 200 · 나머지 100점이고, 동점은 같은 등수의 승점을 받습니다. 점수를 넣거나 고치면 바로 바뀝니다. 큰 화면으로 발표할 때는 「발표 화면」에서 「오전·오후 전체 순위」를 누르세요.</p>';
+let finalBy = 'c';
+const hallV = x => { const t = (S.ses[x.sk].hall || {})[x.i]; if (t == null || String(t).trim() === '') return null; const n = Number(t); return isFinite(n) ? n : null; };
+function finalRows() {                 // 합산 표: 체육관(오전·오후 총점 순위) 승점 + 대강당(넣은 점수 순위) 승점 = 승점 합계 → 종합 순위. 동점은 같은 등수
+  const a = allRank(); let last = null, r = 0;
+  a.forEach(x => { x.gw = wp(x); x.h = hallV(x); });
+  a.filter(x => x.h != null).sort((p, q) => q.h - p.h).forEach((x, k) => { if (x.h !== last) { r = k + 1; last = x.h; } x.hr = r; });
+  a.forEach(x => { x.hw = x.h == null ? 0 : (WP[x.hr - 1] || 100); x.sum = x.gw + x.hw; });
+  const s = a.slice().sort((p, q) => q.sum - p.sum || q.t - p.t || p.k - q.k); last = null; r = 0;
+  s.forEach((x, k) => { if (x.sum !== last) { r = k + 1; last = x.sum; } x.fr = r; });
+  return s;
+}
+function setHall(k, c, v) { const o = S.ses[k].hall || (S.ses[k].hall = {}); o[c] = String(v).trim(); save(); setTimeout(render, 0); }
+function hallDown(el) { const a = [...document.querySelectorAll('input.hq')], n = a[a.indexOf(el) + 1], id = n && n.id; el.blur(); if (id) setTimeout(() => { const e = document.getElementById(id); if (e) { e.focus(); e.select(); } }, 40); }
+function vFinal() {                   // 최종 합산: 오후가 끝나고 점수를 넣으면 바로 합계와 순위가 나옴
+  const s = finalRows(), b = finalBy === 'c' ? s.slice().sort((p, q) => (parseInt(p.name) || 999) - (parseInt(q.name) || 999) || p.k - q.k) : s;
+  const co = (key, x) => s.filter(y => y[key] === x[key] && (key !== 'r' || y.t) && (key !== 'hr' || y.h != null) && (key !== 'fr' || y.sum)).length > 1 ? '공동 ' : '';
+  const nh = s.filter(x => x.h != null).length;
+  let h = `<div class="stat"><div>모두<b>${s.length}개 반</b></div><div>대강당 점수 넣은 반<b>${nh} / ${s.length}</b></div><div>지금 종합 1등<b>${s.length && s[0].sum ? s.filter(x => x.fr === 1).map(x => esc(x.name)).join(' · ') + ' · 승점 ' + s[0].sum : '-'}</b></div></div>`;
+  h += `<div class="bar"><button class="${finalBy === 'c' ? '' : 'sub'}" onclick="finalBy='c';render()">반 번호 순서대로</button><button class="${finalBy === 'r' ? '' : 'sub'}" onclick="finalBy='r';render()">종합 1등부터 순서대로</button><button class="sub" onclick="csvFinal()">합산 표 내려받기 (엑셀로 열림)</button></div>`;
+  h += '<div class="tw"><table><tr><th rowspan="2">반</th><th rowspan="2">시간</th><th colspan="3">체육관</th><th colspan="3">대강당</th><th rowspan="2">승점 합계</th><th rowspan="2">종합 순위</th></tr><tr><th>총점</th><th>순위</th><th>승점</th><th>점수 넣는 칸</th><th>순위</th><th>승점</th></tr>' + b.map(x =>
+    `<tr class="${x.fr === 1 && x.sum ? 'g1' : ''}"><td class="name">${esc(x.name)}</td><td>${esc(x.sn)}</td><td class="sum">${x.t}</td><td class="rk">${x.t ? co('r', x) + x.r + '위' : '-'}</td><td>${x.gw || '-'}</td>` +
+    `<td class="${x.h == null ? 'none' : ''}"><input id="h_${x.sk}_${x.i}" class="gq hq" style="width:110px" type="number" inputmode="numeric" step="any" value="${x.h == null ? '' : x.h}" placeholder="점수" onchange="setHall('${x.sk}',${x.i},this.value)" onkeydown="if(event.key==='Enter')hallDown(this)"></td>` +
+    `<td class="rk">${x.h == null ? '-' : co('hr', x) + x.hr + '위'}</td><td>${x.hw || '-'}</td><td class="sum">${x.sum || '-'}</td><td class="rk">${x.sum ? co('fr', x) + x.fr + '위' : '-'}</td></tr>`).join('') + '</table></div>';
+  return h + '<p class="note"><b>체육관</b> 칸은 「한 화면 입력」에 넣은 오전·오후 점수가 그대로 들어와, 모든 반의 총점을 한 줄로 세운 순위와 승점이 자동으로 나옵니다. <b>대강당</b> 점수는 이 표의 노란 칸에 반마다 넣으면 순위와 승점이 자동으로 나옵니다 (엔터 = 아래 칸). 승점은 곳마다 1등 400 · 2~3등 300 · 4~5등 200 · 나머지 100점이고, 동점은 같은 등수의 승점을 받습니다. <b>승점 합계</b>는 체육관 승점과 대강당 승점을 더한 값이고, 종합 순위는 승점 합계로 매깁니다. 대강당 점수를 넣지 않으면 체육관 승점만으로 계산됩니다. 점수를 넣을 때는 「반 번호 순서대로」가 편하고, 다 넣은 뒤 「종합 1등부터 순서대로」를 누르면 순위대로 보입니다.</p>';
 }
 function csvFinal() {
-  const a = allRank(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [['순위', '반', '시간', '팀', '총점', '승점']].concat(a.map(x => [x.r, x.name, x.sn, x.sub, x.t, wp(x)]));
-  dl('어울림 한마당 최종 순위.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
+  const a = finalRows(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [['종합 순위', '반', '시간', '체육관 총점', '체육관 순위', '체육관 승점', '대강당 점수', '대강당 순위', '대강당 승점', '승점 합계']].concat(a.map(x => [x.sum ? x.fr : '', x.name, x.sn, x.t, x.t ? x.r : '', x.gw || '', x.h == null ? '' : x.h, x.h == null ? '' : x.hr, x.hw || '', x.sum || '']));
+  dl('어울림 한마당 최종 합산.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
 }
 function reveal(k) { const n = ranking().length; shown = k === 0 ? 0 : Math.min(n, k === 99 ? n : shown + 1); render(); }
 function full() { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (e.requestFullscreen) e.requestFullscreen(); }
@@ -568,7 +584,7 @@ function resetSes() { if (!confirm(ses().name + '의 등수·수량·보너스�
 function resetAll() { if (!confirm('반 이름·종목·점수를 모두 처음 상태로 돌릴까요? 되돌릴 수 없습니다.' + (ROOM ? '\n실시간 점수판이라 같이 보는 모든 기기에서 바뀝니다.' : ''))) return; S = DEF(); S.seedDone = 3; shown = 0; save(); render(); }
 function render() {
   if (!VIEWS.some(v => v[0] === view)) view = 'grid';
-  document.getElementById('ttl').innerHTML = `점수판 <small style="font-size:12px;font-weight:500;color:#dfe5f3">16판${ROOM ? ' · 실시간' : ''}${S.team ? ' · 팀 묶기' : ''}</small>`;
+  document.getElementById('ttl').innerHTML = `점수판 <small style="font-size:12px;font-weight:500;color:#dfe5f3">17판${ROOM ? ' · 실시간' : ''}${S.team ? ' · 팀 묶기' : ''}</small>`;
   RT.defer = false;
   document.title = S.title + ' 점수판';
   document.getElementById('seg').innerHTML = ['am', 'pm'].map(k => `<button class="${S.cur === k ? 'on' : ''}" onclick="setSes('${k}')">${esc(S.ses[k].name)}</button>`).join('');
